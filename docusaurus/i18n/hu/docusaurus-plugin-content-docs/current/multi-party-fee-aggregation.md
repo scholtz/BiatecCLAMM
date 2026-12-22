@@ -325,10 +325,10 @@ Minden több szereplős díj- és likviditás-aggregációs invariánst folyamat
 algokit localnet start
 
 # A dedikált több szereplős díjaggregációs tesztcsomag futtatása
-npx jest __test__/pool/multi-party-fee-aggregation.test.ts
+pnpm exec jest __test__/pool/multi-party-fee-aggregation.test.ts
 
 # A teljes szerződés-build és az összes tesztcsomag futtatása
-npm run test
+pnpm run test
 ```
 
 ---

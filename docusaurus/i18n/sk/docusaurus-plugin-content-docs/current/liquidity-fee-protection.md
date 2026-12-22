@@ -63,7 +63,7 @@ Mainnet pool `3720188642` (Gold/GoldDAO, rozsah 128–256, LP poplatok 0,1 %, po
 
 ## Prevádzkové poznámky {#-operational-notes}
 
-- Akákoľvek zmena kontraktu vyžaduje prepočítanie TEAL artefaktov (`npm run compile-contract`) a pregenerovanie klientov (`npm run generate-client` alebo `npm run build`) pred publikovaním balíkov.
+- Akákoľvek zmena kontraktu vyžaduje prepočítanie TEAL artefaktov (`pnpm run compile-contract`) a pregenerovanie klientov (`pnpm run generate-client` alebo `pnpm run build`) pred publikovaním balíkov.
 - Off-chain pomocné funkcie alebo simulácie, ktoré odhadujú namintované LP tokeny, musia používať vzorec `delta * D / (D + Lu)`, aby zostali v súlade s reťazcom.
 - Pooly nasadené s verziou `BIATEC-CLAMM-01-06-04` alebo staršou by mali byť aktualizované; likvidita už osirelá v takýchto pooloch sa samotnou aktualizáciou automaticky neobnoví.
 - Pre kompletný viacepochový matematický dôkaz, konkrétne číselné príklady a pokrytie v testovacej sade pre viacero strán (`__test__/pool/multi-party-fee-aggregation.test.ts`) pozri [Agregácia likvidity viacerých strán a dôkaz spravodlivosti poplatkov](./multi-party-fee-aggregation).

@@ -44,12 +44,12 @@ It is idempotent: on a consistent pool it returns 0 and changes nothing.
 
 ## Steps {#-steps}
 
-1. **Ship the contract.** Merge this change, run `npm test` (all suites must pass, including
+1. **Ship the contract.** Merge this change, run `pnpm test` (all suites must pass, including
    `__test__/pool/mainnet-replay-3720188642.test.ts`), bump the package version and publish the npm package
-   (`npm run build-package && npm run publish-package`) so integrators get the regenerated client with
+   (`pnpm run build-package && pnpm run publish-package`) so integrators get the regenerated client with
    `reconcileLiquidity`.
 2. **Load the new pool bytecode into the pool provider** (`upgrade-clamm-template.sh`) so newly created pools start
-   with `01-06-05`. Recompute the bytecode hashes (`npm run compute-bytecode-hashes`) and update the audit index.
+   with `01-06-05`. Recompute the bytecode hashes (`pnpm run compute-bytecode-hashes`) and update the audit index.
 3. **Pause the service** (`BiatecConfigProvider` global `s = 1`) for the duration of steps 4–6. This prevents deposits
    and withdrawals between the upgrade and the reconciliation, which would change who receives the credited liquidity.
    Swaps are paused as well; announce the maintenance window.

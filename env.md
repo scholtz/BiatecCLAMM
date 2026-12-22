@@ -12,5 +12,5 @@ switch -File .env {
 ```
 
 ```
-npm run deploy
+pnpm run deploy
 ```

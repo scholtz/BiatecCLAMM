@@ -119,7 +119,7 @@ A `contracts/BiatecClammPool.algo.ts` fájlban segédfüggvényeket és kisebb v
 - A repository Jest teszteket biztosít az AMM logikára és a nulladíjas edge esetre. A célzott teszt futtatása:
 
 ```powershell
-npm run test:1:build
+pnpm run test:1:build
 ```
 
 - Megjegyzés: A teszt futtatásához Algorand sandbox vagy megfelelően konfigurált teszt környezet (KMD/localnet dispenser account) szükséges. Saját környezetemben a helyi KMD dispenser hiánya miatt futott hibára; ez környezeti beállítási probléma, nem szerződés bug.
@@ -131,7 +131,7 @@ npm run test:1:build
 
 ```powershell
 # teljes build + célzott teszt
-npm run test:1:build
+pnpm run test:1:build
 ```
 
 3. A javítás előtt a `Extreme-No-Fees - ASASR EURUSD - 0.9 - 1.1, LP fee 0, Biatec fee 0%` nevű teszt `Liquidity must increase after swap` assert hibával állt meg. A javítás után a tárolt likviditás monotonná válik, és a teszt sikeres, ha a környezet rendelkezésre áll.
@@ -150,7 +150,7 @@ npm run test:1:build
 
 ## Javasolt továbblépések {#-suggested-follow-ups}
 
-- Futtassa le a teljes Jest csomagot megfelelően konfigurált Algorand sandbox/KMD környezetben: `npm run test`.
+- Futtassa le a teljes Jest csomagot megfelelően konfigurált Algorand sandbox/KMD környezetben: `pnpm run test`.
 - Adjunk hozzá dedikált tesztet, amely sok apró swapot szimulál vegyes eszköz tizedesekkel, hogy kihívjuk a kerekítési határokat.
 - Vizsgáljuk meg, hogy van-e lehetőség az allowance dinamikus, útvonalfüggő beállítására, ha a gáz/opcode keret engedi.
 

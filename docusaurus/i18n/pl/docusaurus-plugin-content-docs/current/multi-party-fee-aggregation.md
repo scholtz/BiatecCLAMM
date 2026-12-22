@@ -325,10 +325,10 @@ Wszystkie niezmienniki dotyczące opłat i agregacji płynności wielu podmiotó
 algokit localnet start
 
 # Uruchom dedykowany zestaw testów agregacji opłat wielu podmiotów
-npx jest __test__/pool/multi-party-fee-aggregation.test.ts
+pnpm exec jest __test__/pool/multi-party-fee-aggregation.test.ts
 
 # Uruchom pełne budowanie kontraktów oraz cały zestaw testów
-npm run test
+pnpm run test
 ```
 
 ---
