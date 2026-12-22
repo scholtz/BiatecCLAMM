@@ -6,3 +6,9 @@ allowBuilds:
   protobufjs: false
   sharp: false
   unrs-resolver: false
+
+# algokit-utils 9.2.1 to 9.2.3 ship type files that turn the bare app-client methods (such as
+# clearState) into `any`, which then ends up in our published types. Before removing this pin, check
+# that dist/index.d.ts has no "=> any;". It only affects this repository, not users of the package.
+overrides:
+  '@algorandfoundation/algokit-utils': 9.2.0
