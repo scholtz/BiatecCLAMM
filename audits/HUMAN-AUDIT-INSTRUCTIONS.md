@@ -70,7 +70,7 @@ Recommended team composition:
 
 ```bash
 # Development environment
-- Node.js 18+ and npm
+- Node.js 26 and pnpm 11
 - Algorand sandbox or testnet access
 - Git and GitHub access
 - Code editor (VSCode recommended)

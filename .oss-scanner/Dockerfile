@@ -1,6 +1,6 @@
 # Build environment for the Anthropic OSS Scanner (https://red.anthropic.com/oss-scanner).
 # The scanner builds this with the repository root as the build context.
-FROM node:24-bookworm
+FROM node:26-bookworm
 ENV CI=true \
     npm_config_fund=false \
     npm_config_audit=false
