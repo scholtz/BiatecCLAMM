@@ -37,8 +37,8 @@
     "dist"
   ],
   "dependencies": {
-    "@algorandfoundation/algokit-utils": "^9.2.3",
-    "algosdk": "^3.9.0",
+    "@algorandfoundation/algokit-utils": "^9.2.0",
+    "algosdk": "^3.6.0",
     "biatec-router": "^1.0.1",
     "crypto-js": "^4.2.0",
     "ipfs-http-client": "^60.0.1",
