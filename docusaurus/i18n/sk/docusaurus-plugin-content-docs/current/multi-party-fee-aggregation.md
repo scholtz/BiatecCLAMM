@@ -325,10 +325,10 @@ Všetky invarianty pre poplatky a agregáciu likvidity viacerých strán sú pri
 algokit localnet start
 
 # Spustite vyhradenú testovaciu sadu pre agregáciu poplatkov viacerých strán
-npx jest __test__/pool/multi-party-fee-aggregation.test.ts
+pnpm exec jest __test__/pool/multi-party-fee-aggregation.test.ts
 
 # Spustite kompletné zostavenie kontraktov a celú testovaciu sadu
-npm run test
+pnpm run test
 ```
 
 ---

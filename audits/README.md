@@ -149,7 +149,7 @@ Every audit report must include:
 **Contract Bytecode Hashes**: SHA256 hashes of approval and clear programs for all audited contracts
 ```
 
-_Generate these hashes using: `npm run compute-bytecode-hashes`_
+_Generate these hashes using: `pnpm run compute-bytecode-hashes`_
 
 ### For AI Audits
 
@@ -188,15 +188,15 @@ _Generate these hashes using: `npm run compute-bytecode-hashes`_
    git clone https://github.com/scholtz/BiatecCLAMM.git
    cd BiatecCLAMM
    git checkout [COMMIT_HASH]  # Audit specific commit
-   npm install
-   npm run build
-   npm run test
+   pnpm install
+   pnpm run build
+   pnpm run test
    ```
 
 3. Generate contract bytecode hashes:
 
    ```bash
-   npm run compute-bytecode-hashes
+   pnpm run compute-bytecode-hashes
    ```
 
    _Copy this output into the audit template_

@@ -325,10 +325,10 @@ All multi-party fee and liquidity aggregation invariants are continuously verifi
 algokit localnet start
 
 # Run the dedicated multi-party fee aggregation test suite
-npx jest __test__/pool/multi-party-fee-aggregation.test.ts
+pnpm exec jest __test__/pool/multi-party-fee-aggregation.test.ts
 
 # Run the complete contract build and full test suite
-npm run test
+pnpm run test
 ```
 
 ---

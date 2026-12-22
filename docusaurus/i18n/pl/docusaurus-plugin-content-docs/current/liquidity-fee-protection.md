@@ -63,7 +63,7 @@ Pokazuje to pula mainnetowa `3720188642` (Gold/GoldDAO, zakres 128–256, opłat
 
 ## Uwagi operacyjne {#-operational-notes}
 
-- Każda zmiana kontraktu wymaga ponownej kompilacji artefaktów TEAL (`npm run compile-contract`) i wygenerowania klientów (`npm run generate-client` lub `npm run build`) przed publikacją pakietów.
+- Każda zmiana kontraktu wymaga ponownej kompilacji artefaktów TEAL (`pnpm run compile-contract`) i wygenerowania klientów (`pnpm run generate-client` lub `pnpm run build`) przed publikacją pakietów.
 - Funkcje pomocnicze off-chain lub symulacje szacujące liczbę mintowanych tokenów LP muszą używać wzoru `delta * D / (D + Lu)`, aby zachować zgodność z łańcuchem.
 - Pule wdrożone w wersji `BIATEC-CLAMM-01-06-04` lub wcześniejszej powinny zostać zaktualizowane; płynność osierocona wcześniej w takich pulach nie jest odzyskiwana automatycznie przez samą aktualizację.
 - Pełny wieloepokowy dowód matematyczny, konkretne przykłady liczbowe oraz pokrycie w zestawach testów dla wielu podmiotów (`__test__/pool/multi-party-fee-aggregation.test.ts`) znajdują się w dokumencie [Agregacja płynności wielu podmiotów i dowód uczciwości opłat](./multi-party-fee-aggregation).

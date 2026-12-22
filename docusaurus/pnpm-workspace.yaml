@@ -1,0 +1,4 @@
+# Standalone pnpm project: without this file pnpm would use the repository root as the workspace
+# and skip installing the docs site.
+allowBuilds:
+  core-js: false

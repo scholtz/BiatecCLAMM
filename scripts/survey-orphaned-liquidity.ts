@@ -8,7 +8,7 @@
  * after the pool is upgraded to BIATEC-CLAMM-01-06-05 or later.
  *
  * Usage: ALGOD_SERVER=https://mainnet-api.algonode.cloud ALGOD_PORT=443 ALGOD_TOKEN= appBiatecPoolProvider=3074197785 \
- *        npx ts-node scripts/survey-orphaned-liquidity.ts
+ *        pnpm exec ts-node scripts/survey-orphaned-liquidity.ts
  */
 import algosdk from 'algosdk';
 import getPools from '../src/biatecClamm/getPools';

@@ -38,8 +38,8 @@ Metoda jest idempotentna: na spójnej puli zwraca `0` i niczego nie zmienia.
 
 ## Kroki {#-steps}
 
-1. **Wdróż kontrakt.** Scal (merge) tę zmianę, uruchom `npm test` (wszystkie zestawy testów muszą przejść, w tym `__test__/pool/mainnet-replay-3720188642.test.ts`), podbij wersję pakietu i opublikuj pakiet npm (`npm run build-package && npm run publish-package`), aby integratorzy otrzymali wygenerowanego na nowo klienta z metodą `reconcileLiquidity`.
-2. **Załaduj nowy kod bajtowy puli do dostawcy pul** (`upgrade-clamm-template.sh`), aby nowo tworzone pule startowały z wersją `01-06-05`. Przelicz ponownie skróty kodu bajtowego (`npm run compute-bytecode-hashes`) i zaktualizuj indeks audytów.
+1. **Wdróż kontrakt.** Scal (merge) tę zmianę, uruchom `pnpm test` (wszystkie zestawy testów muszą przejść, w tym `__test__/pool/mainnet-replay-3720188642.test.ts`), podbij wersję pakietu i opublikuj pakiet npm (`pnpm run build-package && pnpm run publish-package`), aby integratorzy otrzymali wygenerowanego na nowo klienta z metodą `reconcileLiquidity`.
+2. **Załaduj nowy kod bajtowy puli do dostawcy pul** (`upgrade-clamm-template.sh`), aby nowo tworzone pule startowały z wersją `01-06-05`. Przelicz ponownie skróty kodu bajtowego (`pnpm run compute-bytecode-hashes`) i zaktualizuj indeks audytów.
 3. **Wstrzymaj usługę** (ustawienie globalne `BiatecConfigProvider` `s = 1`) na czas trwania kroków 4–6. Zapobiega to wpłatom i wypłatom pomiędzy aktualizacją a uzgodnieniem (rekoncyliacją), które mogłyby zmienić to, kto otrzyma dopisaną płynność. Swapy również są wstrzymane; ogłoś wcześniej okno serwisowe.
 4. **Zaktualizuj każdą istniejącą pulę** do wersji `01-06-05` za pomocą `upgrade-clamm-pools.sh` (`src/bin/upgrade-all-pools.ts`, podpisanego przez multisig `addressUdpater`). Zweryfikuj skryptem przeglądowym, że każda pula zwraca `scver = BIATEC-CLAMM-01-06-05`.
 5. **Uzgodnij każdą pulę.** Uruchom ponownie skrypt przeglądowy i wywołaj `reconcileLiquidity` z adresu `addressExecutiveFee` na każdej puli, w której `unowned > 0` (wywołanie na wszystkich pulach jest bezpieczne). Z użyciem wygenerowanego klienta:

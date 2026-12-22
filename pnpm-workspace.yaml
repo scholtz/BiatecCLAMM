@@ -1,0 +1,8 @@
+# Dependencies allowed to run install scripts. The packages set to false work without theirs
+# (prebuilt binaries come from optional dependencies, or the script is only a notice).
+allowBuilds:
+  core-js: false
+  esbuild: true
+  protobufjs: false
+  sharp: false
+  unrs-resolver: false

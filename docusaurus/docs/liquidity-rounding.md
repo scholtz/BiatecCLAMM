@@ -119,7 +119,7 @@ In `contracts/BiatecClammPool.algo.ts` I introduced helpers and small control fl
 - The repository provides Jest tests that exercise the AMM logic and the zero-fee edge case. Running the targeted test is done with:
 
 ```powershell
-npm run test:1:build
+pnpm run test:1:build
 ```
 
 - Note: The test harness requires Algorand sandbox or a configured test environment (KMD/localnet dispenser account). In my environment the test run failed when the local KMD dispenser wasn't available; that is an environment setup issue rather than a contract bug.
@@ -131,7 +131,7 @@ npm run test:1:build
 
 ```powershell
 # full build + targeted test
-npm run test:1:build
+pnpm run test:1:build
 ```
 
 3. Prior to the fix, the zero-fee swap test `Extreme-No-Fees - ASASR EURUSD - 0.9 - 1.1, LP fee 0, Biatec fee 0%` produced an assert fail: `Liquidity must increase after swap`. After this fix, the stored liquidity remains monotonic and the test should pass when the environment is available.
@@ -150,7 +150,7 @@ npm run test:1:build
 
 ## Suggested follow-ups {#-suggested-follow-ups}
 
-- Run the full Jest suite in an environment with Algorand sandbox/KMD correctly configured: `npm run test`.
+- Run the full Jest suite in an environment with Algorand sandbox/KMD correctly configured: `pnpm run test`.
 - Add a dedicated test that simulates many swapped small amounts with a mixture of asset decimals to exercise rounding boundaries.
 - Consider a follow-up change to make the allowance dynamic per-path if gas/opcode budget allows.
 
