@@ -33,6 +33,8 @@ Chybové kódy sledujú konzistentný formát:
 | --------------------- | ----------------------------------- | ---------------------------------- | ------------------------------------------------------------ |
 | `E_ZERO_LIQ`          | Nulová likvidita                    | Likvidita je nula pred delením     | Zaistite, že pool má likviditu                               |
 | `E_ZERO_DENOM`        | Nulový denominátor                  | Denominátor v kalkulácii je nula   | Skontrolujte vstupné parametre                               |
+| `LP-ZERO-ERR`         | Namintované LP sú nulové            | Vklad nedosahuje jednu mikrojednotku LP | Zvýšte vklad                                                 |
+| `LP-LOSS-ERR`         | Strata zo zaokrúhlenia LP nad 0,1 % | Malý vklad medzi dvoma mikrojednotkami LP | Zvýšte alebo mierne upravte vklad                            |
 | `ERR-LIQ-DROP`        | Prekročený pokles likvidity         | Likvidita klesla viac ako povolené | Skontrolujte zaokrúhľovacie chyby alebo nekonzistenciu stavu |
 | `ERR-TOO-MUCH`        | Nadmerný výber                      | Pokus o výber viac ako je dostupné | Znížte množstvo výberu                                       |
 | `ERR-BALANCE-CHECK-1` | Kontrola bilancií zlyhala (Asset A) | Bilancia Asset A nekonzistentná    | Skontrolujte stav poolu                                      |
@@ -132,6 +134,13 @@ Riešenie: Zvýšte minimumToReceive toleranciu alebo počkajte na lepšiu cenu
 ```
 Príčina: Pokus o operáciu keď pool má nulovú likviditu
 Riešenie: Najprv inicializujte pool s likviditou
+```
+
+**Chyba**: `LP-LOSS-ERR`
+
+```
+Príčina: Zaokrúhlenie namintovaných LP nadol na celé mikrojednotky by stálo viac ako 0,1 % vkladu
+Riešenie: Vložte sumu, ktorá namintuje aspoň 0,001 LP, alebo ju upravte na celý počet mikrojednotiek LP
 ```
 
 **Chyba**: `ERR-LIQ-DROP`

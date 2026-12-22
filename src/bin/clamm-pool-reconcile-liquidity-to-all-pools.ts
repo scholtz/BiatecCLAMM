@@ -112,6 +112,7 @@ const app = async () => {
   const pools = await getPools({ algod: algorand.client.algod, assetId: 0n, poolProviderAppId: appBiatecPoolProvider });
   console.log(`Found ${pools.length} pools`);
 
+  const notReconciled: string[] = [];
   for (const pool of pools) {
     console.log(`checking pool`, pool.appId);
 
@@ -142,7 +143,8 @@ const app = async () => {
     }
 
     if (!isReconcileLiquiditySupported(scver)) {
-      console.log(`pool ${appBiatecClammPool} is on version ${scver ?? 'unknown'}, which does not implement reconcileLiquidity yet - upgrade the pool first, skipping`);
+      console.log(`pool ${appBiatecClammPool} is on version ${scver ?? 'unknown'}, upgrade the pool first, skipping`);
+      notReconciled.push(`${appBiatecClammPool} (version ${scver ?? 'unknown'})`);
       continue;
     }
 
@@ -156,8 +158,10 @@ const app = async () => {
     const distributed = (TOTAL_LP_SUPPLY - lpInPool) * LP_SCALE;
     const unowned = liquidity - distributed - liquidityUsersFromFees - liquidityBiatecFromFees;
 
-    if (unowned <= 0n) {
-      console.log(`pool ${appBiatecClammPool} does not need reconciliation`);
+    // Since BIATEC-CLAMM-01-06-09 the call also recalculates the liquidity stored by older versions, so it is needed in every
+    // upgraded pool. It changes nothing in a consistent one.
+    if (liquidity === 0n) {
+      console.log(`pool ${appBiatecClammPool} is empty, skipping`);
       continue;
     }
     console.log(`pool ${appBiatecClammPool} has unowned liquidity (base scale): ${unowned}, reconciling`);
@@ -189,7 +193,12 @@ const app = async () => {
       console.log(`pool ${appBiatecClammPool} reconciled, liquidity credited (base scale): ${credited}`);
     } catch (e) {
       console.error(`failed to reconcile pool ${appBiatecClammPool}`, e);
+      notReconciled.push(`${appBiatecClammPool} (failed)`);
     }
+  }
+  if (notReconciled.length > 0) {
+    console.error(`Do not resume the services, ${notReconciled.length} pools were not reconciled: ${notReconciled.join(', ')}`);
+    process.exitCode = 1;
   }
 };
 

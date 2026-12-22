@@ -14,10 +14,12 @@ Primary file: `contracts/BiatecClammPool.algo.ts`
 - **Maximum Observed**: ~10 base units per operation (often less than $0.000001)
 - **Not Compounding**: The loss is linear with number of operations, not exponential
 - **Pool Value Increases**: Despite this rounding, your LP tokens gain value from trading fees
+- **Rounding Limit**: A deposit is rejected with `LP-LOSS-ERR` when flooring the minted LP would cost more than 0.1% of it. Deposits that mint at least 0.001 LP always pass. The limit covers the flooring of minted LP; in a nearly empty pool with a very narrow price range the integer liquidity calculation itself is coarser
+- **Precision of the Liquidity**: Since `BIATEC-CLAMM-01-06-09` the square root in the liquidity calculation keeps the full precision of the balances. Earlier versions rounded its terms first, so the liquidity of pools and deposits below about 0.001 of an asset could be noticeably too low
 
 ### Why This Happens {#-why-this-happens}
 
-When minting LP tokens the pool accounts for accumulated fees: a deposit of `delta` liquidity is minted `delta * distributedLp / (distributedLp + usersFeeLiquidity)` LP tokens, floored to LP token decimals (6). The fee-dilution share `delta - X` is credited to the existing LP holders (`LiquidityUsersFromFees`); the sub-micro-LP flooring remainder stays in the pool, so rounding always favors the pool over the individual depositor. This prevents attackers from extracting value through repeated small operations. See [Liquidity Fee Protection](./liquidity-fee-protection) for the derivation.
+When minting LP tokens the pool accounts for accumulated fees: a deposit of `delta` liquidity is minted `delta * distributedLp / (distributedLp + usersFeeLiquidity)` LP tokens, floored to LP token decimals (6). The fee-dilution share `delta - X` is credited to the existing LP holders (`LiquidityUsersFromFees`); the sub-micro-LP flooring remainder goes to `LiquidityBiatecFromFees`, so rounding always favors the pool over the individual depositor. This prevents attackers from extracting value through repeated small operations. See [Liquidity Fee Protection](./liquidity-fee-protection) for the derivation.
 
 ### Mitigation Strategies {#-mitigation-strategies}
 

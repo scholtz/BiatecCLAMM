@@ -35,8 +35,8 @@
     "P": 1,
     "P1": 1,
     "P2": 1.5625,
-    "lpTokensToReceive": 0.000025,
-    "lpTokensToWithdraw": 0.000025,
-    "retLRemove": 0.000025
+    "lpTokensToReceive": 0.00005,
+    "lpTokensToWithdraw": 0.00005,
+    "retLRemove": 0.00005
   }
 ]

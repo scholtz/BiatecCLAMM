@@ -53,6 +53,13 @@ This directory contains the organized test suite for the BiatecCLAMM pool functi
     mainnet outputs exactly and that only Biatec's fee share remains after all LP tokens are redeemed
   - `REPLAY_STRICT=0` reproduces the history without the invariant assertions (useful to compare a contract build against mainnet)
 
+- **lp-rounding-loss.test.ts** (12 tests)
+  - `addLiquidity` rejects a deposit when flooring the minted LP would cost more than 0.1% of it (`LP-LOSS-ERR`): exact
+    boundary, pool with fee liquidity, valuable LP micro-units, price range pool and same-asset staking pool
+  - Fees booked while almost no LP circulates go mostly to Biatec (`VIRTUAL_LP`), with a normal LP supply to the LP holders
+  - Rounding remainders of deposits and withdrawals never stay without an owner, and every LP holder can always redeem everything
+  - LP tokens sent to the pool without a redemption keep their share of the fees
+
 ### Audit 2026-09-07 acceptance tests
 
 Derived from the "Missing Test Scenarios" table of `audits/2026-09-07-audit-report-ai-github-copilot.md`. The

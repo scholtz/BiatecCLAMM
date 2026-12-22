@@ -15,6 +15,7 @@
 import { describe, test, expect } from '@jest/globals';
 import replay from '../test-data/mainnet-pool-3720188642.json';
 import { setupPool, deployer, deployerSigner, fixture, algosdk, algokit, type TransactionSignerAccount } from './shared-setup';
+import { virtualFeeShare } from './audit-2026-09-07-helpers';
 import createToken from '../../src/createToken';
 import clammAddLiquiditySender from '../../src/biatecClamm/sender/clammAddLiquiditySender';
 import clammSwapSender from '../../src/biatecClamm/sender/clammSwapSender';
@@ -170,6 +171,10 @@ describe('Mainnet replay - pool 3720188642 (Gold/GoldDAO)', () => {
     // contract, since flooring dust is not booked as fee income)
     let mainnetLu = 0n;
     let luOffset = 0n;
+    // part of the users' fees which the current contract books to biatec because of VIRTUAL_LP
+    let virtualShares = 0n;
+    // flooring remainders of the deposits, which the current contract books to biatec as well
+    let remainders = 0n;
     let swapsBeforeRemoval = 0;
     let swapsMatchingMainnet = 0;
     let volumeAInBase = 0n;
@@ -181,6 +186,7 @@ describe('Mainnet replay - pool 3720188642 (Gold/GoldDAO)', () => {
       if (op.method === 'addLiquidity') {
         const { account, signer } = actorOf(op.sender!);
         const lpBefore = await holding(account.addr.toString(), assetLp);
+        const stateBefore = await readState();
         await clammAddLiquiditySender({
           ...common,
           account: signer,
@@ -202,6 +208,9 @@ describe('Mainnet replay - pool 3720188642 (Gold/GoldDAO)', () => {
         expect(s.price).toBe(BigInt(op.stateAfter.price!));
         if (op.stateAfter.Lu !== undefined) mainnetLu = BigInt(op.stateAfter.Lu);
         luOffset = s.Lu - mainnetLu;
+        expect(s.Lb - stateBefore.Lb).toBeGreaterThanOrEqual(0n);
+        expect(s.Lb - stateBefore.Lb).toBeLessThan(LP_SCALE);
+        remainders += s.Lb - stateBefore.Lb;
         if (STRICT) {
           // the depositor must never receive less than what the mainnet contract paid out
           expect(lpReceived).toBeGreaterThanOrEqual(BigInt(op.lpTokensReceived!));
@@ -216,6 +225,7 @@ describe('Mainnet replay - pool 3720188642 (Gold/GoldDAO)', () => {
         const toAsset = op.fromAsset === 'A' ? goldDao : gold;
         const { account, signer } = actorOf(op.sender!);
         const before = await holding(account.addr.toString(), toAsset);
+        const stateBefore = await readState();
         let swapRejected = false;
         try {
           await clammSwapSender({
@@ -242,11 +252,15 @@ describe('Mainnet replay - pool 3720188642 (Gold/GoldDAO)', () => {
             if (received === BigInt(op.amountOut!)) swapsMatchingMainnet += 1;
             else console.log(`round ${op.round} swap ${op.amountIn} ${op.fromAsset} (fee x${Number(op.feeMultiplier) / 1e9}): received ${received}, mainnet ${op.amountOut}`);
             // swaps do not depend on LP token accounting - they must reproduce mainnet exactly
+            const usersFee = BigInt(op.stateAfter.Lu!) - mainnetLu;
             mainnetLu = BigInt(op.stateAfter.Lu!);
+            const virtualShare = STRICT ? virtualFeeShare(usersFee, stateBefore.L - stateBefore.Lu - stateBefore.Lb) : 0n;
+            luOffset -= virtualShare;
+            virtualShares += virtualShare;
             expect(received).toBe(BigInt(op.amountOut!));
             expect(s.L).toBe(BigInt(op.stateAfter.L!));
             expect(s.Lu - luOffset).toBe(mainnetLu);
-            expect(s.Lb).toBe(BigInt(op.stateAfter.Lb!));
+            expect(s.Lb - virtualShares - remainders).toBe(BigInt(op.stateAfter.Lb!));
             expect(s.ab).toBe(BigInt(op.stateAfter.ab!));
             expect(s.bb).toBe(BigInt(op.stateAfter.bb!));
             expect(s.price).toBe(BigInt(op.stateAfter.price!));
@@ -341,7 +355,7 @@ describe('Mainnet replay - pool 3720188642 (Gold/GoldDAO)', () => {
       // 6. reconcileLiquidity (the repair method for pools deployed with the old formula) finds nothing to book on a
       //    pool run with the fixed contract, and is restricted to the fee executor
       const reconcileArgs = { appBiatecConfigProvider: clientBiatecConfigProvider.appClient.appId, assetA: gold, assetB: goldDao, assetLp };
-      const reconciled = await poolClient.send.reconcileLiquidity({ args: reconcileArgs, sender: deployer.addr, signer: deployerSigner.signer });
+      const reconciled = await poolClient.send.reconcileLiquidity({ args: reconcileArgs, extraFee: algokit.microAlgos(2000), sender: deployer.addr, signer: deployerSigner.signer });
       expect(BigInt(reconciled.return ?? 0n)).toBeLessThanOrEqual(ORPHAN_TOLERANCE_PER_OP * BigInt(liquidityOps + 1));
       const stranger = actorOf(Object.keys(replay.source.identities)[1]);
       await expect(poolClient.send.reconcileLiquidity({ args: reconcileArgs, sender: stranger.account.addr, signer: stranger.signer.signer })).rejects.toThrow(/ERR-EXEC-ONLY/);

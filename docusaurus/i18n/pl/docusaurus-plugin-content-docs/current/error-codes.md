@@ -33,6 +33,8 @@ Kody błędów śledzą spójny format:
 | --------------------- | ----------------------------------------------- | ------------------------------------ | ------------------------------------------------ |
 | `E_ZERO_LIQ`          | Zerowa płynność                                 | Płynność jest zero przed dzieleniem  | Zapewnij, że pula ma płynność                    |
 | `E_ZERO_DENOM`        | Zerowy mianownik                                | Mianownik w kalkulacji jest zero     | Sprawdź parametry wejściowe                      |
+| `LP-ZERO-ERR`         | Mintowane LP równe zero                         | Depozyt poniżej jednej mikrojednostki LP | Zwiększ depozyt                                  |
+| `LP-LOSS-ERR`         | Strata na zaokrągleniu LP powyżej 0,1%          | Mały depozyt między dwiema mikrojednostkami LP | Zwiększ lub nieco zmień depozyt                  |
 | `ERR-LIQ-DROP`        | Przekroczony spadek płynności                   | Płynność spadła więcej niż dozwolone | Sprawdź błędy zaokrąglania lub niespójność stanu |
 | `ERR-TOO-MUCH`        | Nadmierna wypłata                               | Próba wypłaty więcej niż dostępne    | Zmniejsz ilość wypłaty                           |
 | `ERR-BALANCE-CHECK-1` | Sprawdzenie bilansów nie powiodło się (Asset A) | Bilans Asset A niespójny             | Sprawdź stan puli                                |
@@ -132,6 +134,13 @@ Rozwiązanie: Zwiększ tolerancję minimumToReceive lub poczekaj na lepszą cen�
 ```
 Przyczyna: Próba operacji gdy pula ma zerową płynność
 Rozwiązanie: Najpierw zainicjalizuj pulę z płynnością
+```
+
+**Błąd**: `LP-LOSS-ERR`
+
+```
+Przyczyna: Zaokrąglenie mintowanych LP w dół do całych mikrojednostek kosztowałoby więcej niż 0,1% depozytu
+Rozwiązanie: Wpłać kwotę mintującą co najmniej 0,001 LP lub dopasuj ją do całkowitej liczby mikrojednostek LP
 ```
 
 **Błąd**: `ERR-LIQ-DROP`

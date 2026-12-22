@@ -27,11 +27,11 @@
     { "x": 4, "y": 0, "p1": 0.25, "p2": 0.25, "deposit": 1, "expected": 4 }
   ],
   "calculateLiquidity": [
-    { "x": 0.1, "y": 0.1, "p": 1, "p1": 0.9999, "p2": 1.0001, "dSqrt": 0.2, "liquidity": 2000.039996799 },
+    { "x": 0.1, "y": 0.1, "p": 1, "p1": 0.9999, "p2": 1.0001, "dSqrt": 0.199999999, "liquidity": 2000.039991799 },
     { "x": 0.2, "y": 0, "p1": 1, "p2": 1.5625, "dSqrt": 0.2, "liquidity": 1 },
     { "x": 2, "y": 0, "p": 1, "p1": 1, "p2": 1.5625, "dSqrt": 2, "liquidity": 10 },
     { "x": 0, "y": 0.25, "p": 1.5625, "p1": 1, "p2": 1.5625, "dSqrt": 0.2, "liquidity": 1 },
-    { "x": 0.00000001, "y": 0, "p": 1, "p1": 1, "p2": 1.5625, "dSqrt": 0, "liquidity": 0.000000025 }
+    { "x": 0.00000001, "y": 0, "p": 1, "p1": 1, "p2": 1.5625, "dSqrt": 0.00000001, "liquidity": 0.00000005 }
   ],
   "calculateAssetAWithdrawOnLpDeposit": [
     { "balance": 0.25, "liquidity": 1, "deposit": 0.5, "expected": 0.125 },

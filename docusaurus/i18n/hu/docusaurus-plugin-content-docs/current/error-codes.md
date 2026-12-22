@@ -33,6 +33,8 @@ A hibakódok egységes névkonvenciót követnek:
 | --------------------- | ----------------------------- | -------------------------------------------- | -------------------------------------------------- |
 | `E_ZERO_LIQ`          | Nulla likviditás              | A likviditás nullára csökkent osztás előtt   | Gondoskodjon likviditásról a poolban               |
 | `E_ZERO_DENOM`        | Nulla nevező                  | A számítás nevezője nulla lenne              | Ellenőrizze a bemeneti paramétereket               |
+| `LP-ZERO-ERR`         | A mintelt LP nulla            | A betét nem ér el egy LP mikro-egységet       | Növelje a betétet                                  |
+| `LP-LOSS-ERR`         | LP kerekítési veszteség 0,1% felett | Kis betét két LP mikro-egység között          | Növelje vagy kissé módosítsa a betétet             |
 | `ERR-LIQ-DROP`        | Likviditáscsökkenés túl nagy  | A likviditás a megengedettnél jobban csökkent | Vizsgálja meg a kerekítést vagy állapotot          |
 | `ERR-TOO-MUCH`        | Túlzott kivonás               | Többet próbál kivenni, mint a rendelkezésre álló összeg | Csökkentse a kivonni kívánt mennyiséget           |
 | `ERR-BALANCE-CHECK-1` | Egyenlegellenőrzés hiba (Asset A) | Az Asset A egyenlege eltér az elvárttól      | Vizsgálja meg a pool állapotát                    |
@@ -132,6 +134,13 @@ Megoldás: Növelje a minimumToReceive toleranciát vagy várjon kedvezőbb árr
 ```
 Ok: Művelet kísérlete, amikor a pool likviditása nulla
 Megoldás: Töltsön fel likviditást a poolba
+```
+
+**Hiba**: `LP-LOSS-ERR`
+
+```
+Ok: A mintelt LP egész mikro-egységre kerekítése a betét több mint 0,1%-ába kerülne
+Megoldás: Fizessen be legalább 0,001 LP minteléséhez elegendő összeget, vagy igazítsa az összeget egész számú LP mikro-egységhez
 ```
 
 **Hiba**: `ERR-LIQ-DROP`

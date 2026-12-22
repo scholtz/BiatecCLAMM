@@ -92,7 +92,7 @@ describe('BiatecClammPool - fees', () => {
         });
 
         const ret = await liqudidtyResult.return;
-        expect(ret?.valueOf()).toEqual(BigInt(t.lpTokensToReceive * 10 ** LP_TOKEN_DECIMALS));
+        expect(ret?.valueOf()).toEqual(BigInt(Math.round(t.lpTokensToReceive * 10 ** LP_TOKEN_DECIMALS)));
 
         const status2 = await clientBiatecClammPoolProvider.appClient.status({
           args: {
@@ -176,7 +176,7 @@ describe('BiatecClammPool - fees', () => {
         });
 
         const retLRemove = await liqudidtyRemoveResult.return;
-        expect(retLRemove?.valueOf()).toEqual(BigInt(t.retLRemove * 10 ** LP_TOKEN_DECIMALS));
+        expect(retLRemove?.valueOf()).toEqual(BigInt(Math.round(t.retLRemove * 10 ** LP_TOKEN_DECIMALS)));
 
         const status4 = await clientBiatecClammPoolProvider.appClient.status({
           args: {
@@ -281,7 +281,7 @@ describe('BiatecClammPool - fees', () => {
         });
 
         const ret = await liqudidtyResult.return;
-        expect(ret?.valueOf()).toEqual(BigInt(t.lpTokensToReceive * 10 ** LP_TOKEN_DECIMALS));
+        expect(ret?.valueOf()).toEqual(BigInt(Math.round(t.lpTokensToReceive * 10 ** LP_TOKEN_DECIMALS)));
 
         const status2 = await clientBiatecClammPoolProvider.appClient.status({
           args: {
@@ -365,7 +365,7 @@ describe('BiatecClammPool - fees', () => {
         });
 
         const retLRemove = await liqudidtyRemoveResult.return;
-        expect(retLRemove?.valueOf()).toEqual(BigInt(t.retLRemove * 10 ** LP_TOKEN_DECIMALS));
+        expect(retLRemove?.valueOf()).toEqual(BigInt(Math.round(t.retLRemove * 10 ** LP_TOKEN_DECIMALS)));
 
         const status4 = await clientBiatecClammPoolProvider.appClient.status({
           args: {
@@ -470,7 +470,7 @@ describe('BiatecClammPool - fees', () => {
         });
 
         const ret = await liqudidtyResult.return;
-        expect(ret?.valueOf()).toEqual(BigInt(t.lpTokensToReceive * 10 ** LP_TOKEN_DECIMALS));
+        expect(ret?.valueOf()).toEqual(BigInt(Math.round(t.lpTokensToReceive * 10 ** LP_TOKEN_DECIMALS)));
 
         const distributed1 = await clientBiatecClammPoolProvider.appClient.send.calculateDistributedLiquidity({
           args: {
@@ -586,7 +586,7 @@ describe('BiatecClammPool - fees', () => {
         });
 
         const ret2 = await liqudidtyResult2.return;
-        expect(ret2?.valueOf()).toEqual(BigInt(t.lpTokensToReceive2 * 10 ** LP_TOKEN_DECIMALS));
+        expect(ret2?.valueOf()).toEqual(BigInt(Math.round(t.lpTokensToReceive2 * 10 ** LP_TOKEN_DECIMALS)));
 
         const distributed2 = await clientBiatecClammPoolProvider.appClient.calculateDistributedLiquidity({
           args: {
@@ -714,7 +714,7 @@ describe('BiatecClammPool - fees', () => {
         });
 
         const retLRemove = await liqudidtyRemoveResult.return;
-        expect(retLRemove?.valueOf()).toEqual(BigInt(t.retLRemove * 10 ** LP_TOKEN_DECIMALS));
+        expect(retLRemove?.valueOf()).toEqual(BigInt(Math.round(t.retLRemove * 10 ** LP_TOKEN_DECIMALS)));
 
         const status6 = await clientBiatecClammPoolProvider.appClient.status({
           args: {
@@ -818,7 +818,7 @@ describe('BiatecClammPool - fees', () => {
         });
 
         const ret = await liqudidtyResult.return;
-        expect(ret?.valueOf()).toEqual(BigInt(t.lpTokensToReceive * 10 ** LP_TOKEN_DECIMALS));
+        expect(ret?.valueOf()).toEqual(BigInt(Math.round(t.lpTokensToReceive * 10 ** LP_TOKEN_DECIMALS)));
 
         const distributed1 = await clientBiatecClammPoolProvider.appClient.calculateDistributedLiquidity({
           args: {
@@ -949,7 +949,7 @@ describe('BiatecClammPool - fees', () => {
         });
 
         const ret2 = await liqudidtyResult2.return;
-        expect(ret2?.valueOf()).toEqual(BigInt(t.lpTokensToReceive2 * 10 ** LP_TOKEN_DECIMALS));
+        expect(ret2?.valueOf()).toEqual(BigInt(Math.round(t.lpTokensToReceive2 * 10 ** LP_TOKEN_DECIMALS)));
 
         const status5 = await clientBiatecClammPoolProvider.appClient.status({
           args: {
@@ -1131,7 +1131,7 @@ describe('BiatecClammPool - fees', () => {
         });
 
         const ret = await liqudidtyResult.return;
-        expect(ret?.valueOf()).toEqual(BigInt(t.lpTokensToReceive * 10 ** LP_TOKEN_DECIMALS));
+        expect(ret?.valueOf()).toEqual(BigInt(Math.round(t.lpTokensToReceive * 10 ** LP_TOKEN_DECIMALS)));
 
         const distributed1 = await clientBiatecClammPoolProvider.appClient.calculateDistributedLiquidity({
           args: {

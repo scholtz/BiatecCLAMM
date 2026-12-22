@@ -36,6 +36,13 @@ A `BIATEC-CLAMM-01-06-05` bevezeti a `reconcileLiquidity(appBiatecConfigProvider
 
 A művelet idempotens: egy konzisztens poolon `0`-t ad vissza, és nem módosít semmit.
 
+A `BIATEC-CLAMM-01-06-09` verziótól az első esetben a `VIRTUAL_LP` (0,0001 LP) része a `LiquidityBiatecFromFees` értékét növeli,
+lásd: [Liquidity Fee Protection](./liquidity-fee-protection). Ettől a verziótól a díj elkönyvelésekor a forgalomban lévő LP a pool
+likviditásából adódik, ezért a gazdátlan likviditást tartalmazó poolokat közvetlenül a frissítés után egyeztesse; addig az a díj
+megosztásakor, a minteléskor és a visszaváltáskor forgalomban lévő LP-nek számít. A frissítő szkriptek csak szüneteltetett szolgáltatás mellett futnak
+(3. lépés). A `reconcileLiquidity` metódust minden frissített poolon hívja meg, mert a régebbi, kevésbé pontos verzió által
+tárolt likviditást is újraszámítja.
+
 ## Lépések {#-steps}
 
 1. **A szerződés kiadása.** Olvassza be (merge) a módosítást, futtassa az `pnpm test` parancsot (minden tesztcsomagnak sikeresnek kell lennie, beleértve a `__test__/pool/mainnet-replay-3720188642.test.ts` tesztet is), növelje a csomagverziót, és publikálja az npm csomagot (`pnpm run build-package && pnpm run publish-package`), hogy az integrátorok megkapják a `reconcileLiquidity` metódust tartalmazó újragenerált klienst.
@@ -49,6 +56,7 @@ A művelet idempotens: egy konzisztens poolon `0`-t ad vissza, és nem módosít
      args: { appBiatecConfigProvider, assetA, assetB, assetLp },
      appReferences: [appBiatecConfigProvider],
      assetReferences: [assetA, assetB, assetLp].filter((a) => a > 0n),
+     extraFee: AlgoAmount.MicroAlgos(2000), // 01-06-09-től: 2 belső tranzakció
    });
    ```
 

@@ -74,13 +74,14 @@ describe('Audit 2026-09-07 H-01 - LP denomination conversion never exceeds conse
       { id: assetBId, amount: 10n ** 8n },
     ]);
 
-    // sizes chosen so that the base-scaled liquidity delta is not a multiple of one LP micro-unit
+    // sizes chosen so that the base-scaled liquidity delta is not a multiple of one LP micro-unit; all of them mint at
+    // least 1,000 LP micro-units, so the rounding loss is always within the accepted 0.1%
     const deposits: Array<[bigint, bigint]> = [
       [123_457n, 1_234n],
-      [99_999n, 0n],
-      [0n, 777n],
+      [109_999n, 0n],
+      [0n, 1_777n],
       [1_000_001n, 999n],
-      [150n, 0n],
+      [150_001n, 0n],
     ];
     let operations = 1n;
     for (const [a, b] of deposits) {
@@ -167,6 +168,8 @@ describe('Audit 2026-09-07 H-01 - LP denomination conversion never exceeds conse
     // exactly 1000 base units would mint one LP micro-unit in an empty-fee pool, but with Lu > 0 the entitlement is
     // 1000 * D / (D + Lu) < 1000 -> still below one LP micro-unit -> rejected
     await expectLogicError(() => clammAddLiquiditySender({ ...common, account: signer, assetADeposit: 100n, assetBDeposit: 0n }), /LP-ZERO-ERR/);
+    // 110 units = 1100 base units -> ~1.047 LP micro-units: flooring to one would cost ~4.5% of the deposit -> rejected
+    await expectLogicError(() => clammAddLiquiditySender({ ...common, account: signer, assetADeposit: 110n, assetBDeposit: 0n }), /LP-LOSS-ERR/);
     const s1 = await snapshot();
     // rejection rolled back both holdings and accounting
     expect(s1.a).toBe(s0.a);
@@ -174,11 +177,11 @@ describe('Audit 2026-09-07 H-01 - LP denomination conversion never exceeds conse
     expect(s1.lp).toBe(s0.lp);
     expect(s1.pool).toEqual(s0.pool);
 
-    // 110 units = 1100 base units -> 1100 * D / (D + Lu) ~ 1047 -> exactly one LP micro-unit
-    await clammAddLiquiditySender({ ...common, account: signer, assetADeposit: 110n, assetBDeposit: 0n });
+    // 110_000 units = 1_100_000 base units -> 1_100_000 * D / (D + Lu) ~ 1_047_619 -> 1047 LP micro-units
+    await clammAddLiquiditySender({ ...common, account: signer, assetADeposit: 110_000n, assetBDeposit: 0n });
     const s2 = await snapshot();
-    expect(s2.lp - s1.lp).toBe(1n);
-    await clammRemoveLiquiditySender({ ...common, account: signer, lpToSend: 1n });
+    expect(s2.lp - s1.lp).toBe(1_047n);
+    await clammRemoveLiquiditySender({ ...common, account: signer, lpToSend: 1_047n });
     const s3 = await snapshot();
     expect(valueBase(s3.a - s1.a, s3.b - s1.b)).toBeLessThanOrEqual(0n);
   });

@@ -14,10 +14,12 @@ Główny plik: `contracts/BiatecClammPool.algo.ts`
 - **Maksymalna obserwowana**: ~10 jednostek bazowych na operację (często mniej niż $0.000001)
 - **Nie kumuluje się**: Strata jest liniowa z liczbą operacji, nie wykładnicza
 - **Wartość puli wzrasta**: Pomimo tego zaokrąglania Twoje tokeny LP zyskują wartość z opłat handlowych
+- **Limit zaokrąglenia**: Depozyt jest odrzucany z błędem `LP-LOSS-ERR`, gdy zaokrąglenie mintowanych LP w dół kosztowałoby więcej niż 0,1% depozytu. Depozyty mintujące co najmniej 0,001 LP zawsze przechodzą. Limit dotyczy zaokrąglania mintowanych LP; w niemal pustej puli z bardzo wąskim zakresem cen samo całkowitoliczbowe obliczanie płynności jest mniej dokładne
+- **Dokładność płynności**: Od wersji `BIATEC-CLAMM-01-06-09` pierwiastek w obliczaniu płynności zachowuje pełną dokładność sald. Wcześniejsze wersje najpierw zaokrąglały jego składniki, dlatego płynność pul i depozytów poniżej około 0,001 jednostki aktywa mogła być zauważalnie zaniżona
 
 ### Dlaczego się to dzieje {#-why-this-happens}
 
-Podczas mintowania tokenów LP pula uwzględnia naliczone opłaty: depozyt płynności `delta` mintuje `delta * distributedLp / (distributedLp + usersFeeLiquidity)` tokenów LP, zaokrąglonych w dół do miejsc dziesiętnych tokenu LP (6). Część odpowiadająca rozwodnieniu opłat `delta - X` zostaje dopisana do dotychczasowych posiadaczy LP (`LiquidityUsersFromFees`); reszta z zaokrąglenia poniżej mikrojednostki LP pozostaje w puli, dzięki czemu zaokrąglenie zawsze działa na korzyść puli, a nie pojedynczego deponenta. Zapobiega to wyciąganiu wartości przez atakujących za pomocą powtarzanych drobnych operacji. Zobacz [Ochrona opłat płynności](./liquidity-fee-protection) po pełne wyprowadzenie.
+Podczas mintowania tokenów LP pula uwzględnia naliczone opłaty: depozyt płynności `delta` mintuje `delta * distributedLp / (distributedLp + usersFeeLiquidity)` tokenów LP, zaokrąglonych w dół do miejsc dziesiętnych tokenu LP (6). Część odpowiadająca rozwodnieniu opłat `delta - X` zostaje dopisana do dotychczasowych posiadaczy LP (`LiquidityUsersFromFees`); reszta z zaokrąglenia poniżej mikrojednostki LP zwiększa `LiquidityBiatecFromFees`, dzięki czemu zaokrąglenie zawsze działa na korzyść puli, a nie pojedynczego deponenta. Zapobiega to wyciąganiu wartości przez atakujących za pomocą powtarzanych drobnych operacji. Zobacz [Ochrona opłat płynności](./liquidity-fee-protection) po pełne wyprowadzenie.
 
 ### Strategie łagodzenia {#-mitigation-strategies}
 

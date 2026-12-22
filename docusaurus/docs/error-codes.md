@@ -33,6 +33,8 @@ Error codes follow a consistent format:
 | --------------------- | ------------------------------ | ------------------------------------------ | ------------------------------------------------ |
 | `E_ZERO_LIQ`          | Zero liquidity                 | Liquidity is zero before division          | Ensure pool has liquidity                        |
 | `E_ZERO_DENOM`        | Zero denominator               | Denominator in calculation is zero         | Check input parameters                           |
+| `LP-ZERO-ERR`         | Minted LP is zero              | Deposit is below one LP micro-unit         | Increase the deposit                             |
+| `LP-LOSS-ERR`         | LP rounding loss above 0.1%    | Small deposit between two LP micro-units   | Increase or slightly adjust the deposit          |
 | `ERR-LIQ-DROP`        | Liquidity drop exceeded        | Liquidity decreased more than allowed      | Check for rounding errors or state inconsistency |
 | `ERR-TOO-MUCH`        | Excessive withdrawal           | Attempting to withdraw more than available | Reduce withdrawal amount                         |
 | `ERR-BALANCE-CHECK-1` | Balance check failed (Asset A) | Asset A balance inconsistent               | Check pool state                                 |
@@ -132,6 +134,13 @@ Solution: Increase minimumToReceive tolerance or wait for better price
 ```
 Cause: Attempting operation when pool has zero liquidity
 Solution: Initialize pool with liquidity first
+```
+
+**Error**: `LP-LOSS-ERR`
+
+```
+Cause: Flooring the minted LP to whole micro-units would cost more than 0.1% of the deposit
+Solution: Deposit enough to mint at least 0.001 LP, or adjust the amount to a whole number of LP micro-units
 ```
 
 **Error**: `ERR-LIQ-DROP`

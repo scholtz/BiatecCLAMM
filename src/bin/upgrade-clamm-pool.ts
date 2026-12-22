@@ -8,6 +8,7 @@ import { BiatecIdentityProviderClient, BiatecIdentityProviderFactory } from '../
 import { BiatecPoolProviderClient, BiatecPoolProviderFactory } from '../../contracts/clients/BiatecPoolProviderClient';
 import { BiatecClammPoolFactory } from '../../contracts/clients/BiatecClammPoolClient';
 import { BiatecClammPoolClient } from '../../dist';
+import assertServicesPaused from '../common/assertServicesPaused';
 import getContractVersion from '../common/getContractVersion';
 import { getOnChainApprovalSha256, loadApprovalFromArc56, verifyDeployedApproval } from '../common/verifyApprovalProgram';
 
@@ -147,6 +148,8 @@ const app = async () => {
     defaultSigner: signer.signer,
   });
 
+  await assertServicesPaused(algorand.client.algod, appBiatecConfigProvider);
+
   await pool.send.update.updateApplication({
     args: {
       appBiatecConfigProvider,
@@ -156,6 +159,7 @@ const app = async () => {
 
   await verifyDeployedApproval(algorand.client.algod, appBiatecClammPool, expectedApproval);
 
+  console.log('Call reconcileLiquidity on every upgraded pool before the services are resumed');
   console.log(`${Date()} Deploy DONE`);
 };
 

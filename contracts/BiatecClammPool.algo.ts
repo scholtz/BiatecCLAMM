@@ -2,10 +2,18 @@ import { Contract } from '@algorandfoundation/tealscript';
 import { UserInfoShortV1 } from './BiatecIdentityProvider.algo';
 
 // eslint-disable-next-line no-unused-vars
-const version = 'BIATEC-CLAMM-01-06-08';
+const version = 'BIATEC-CLAMM-01-06-09';
 const LP_TOKEN_DECIMALS = 6;
 // const TOTAL_SUPPLY = 18_000_000_000_000_000_000n;
 const TOTAL_SUPPLY = '18000000000000000000';
+// addLiquidity rejects a deposit when flooring the minted LP to whole micro-units would cost the depositor more than
+// 1 / MAX_LP_ROUNDING_LOSS_DIVISOR (0.1%) of it. A mint of 1_000 or more LP micro-units always passes.
+const MAX_LP_ROUNDING_LOSS_DIVISOR = 1_000;
+// Fees are split between the LP holders and biatec as if biatec held this much extra LP (base scale, 0.0001 LP). While
+// almost no LP circulates most of a fee goes to biatec, so raising the value of a single LP micro-unit, and with it the
+// smallest deposit within the rounding limit, costs real money. LP holders give up VIRTUAL_LP / (D + VIRTUAL_LP) of their
+// fees for it: 0.0001% with 100 LP in circulation, but about 1% with 0.01 LP (a very small pool of a high value asset).
+const VIRTUAL_LP = 100_000;
 
 // Genesis hashes of the chains this contract recognizes by name (audit 2026-09-07 L-02). The native token name is
 // derived purely from `globals.genesisHash` at bootstrap time - it is NOT read from BiatecPoolProvider's
@@ -455,54 +463,31 @@ export class BiatecClammPool extends Contract {
     const zeroUint256 = <uint256>0;
     let aDepositInBaseScale = <uint256>0;
     let bDepositInBaseScale = <uint256>0;
+    // the verify functions also check the transaction type
     if (assetA.id > 0) {
-      assert(txAssetADeposit.typeEnum === TransactionType.AssetTransfer);
+      verifyAssetTransferTxn(txAssetADeposit as AssetTransferTxn, {
+        assetReceiver: this.app.address,
+        xferAsset: assetA,
+      });
       aDepositInBaseScale = (txAssetADeposit.assetAmount as uint256) * this.assetADecimalsScaleFromBase.value;
     } else {
-      assert(txAssetADeposit.typeEnum === TransactionType.Payment);
+      verifyPayTxn(txAssetADeposit as PayTxn, {
+        receiver: this.app.address,
+      });
       aDepositInBaseScale = (txAssetADeposit.amount as uint256) * this.assetADecimalsScaleFromBase.value;
     }
 
-    if (txAssetADeposit.typeEnum === TransactionType.AssetTransfer) {
-      const xfer = txAssetADeposit as AssetTransferTxn;
-      verifyAssetTransferTxn(xfer, {
-        assetReceiver: this.app.address,
-        xferAsset: assetA,
-        assetAmount: { greaterThanEqualTo: 0 },
-      });
-    } else if (txAssetADeposit.typeEnum === TransactionType.Payment) {
-      const payTx = txAssetADeposit as PayTxn;
-      verifyPayTxn(payTx, {
-        receiver: this.app.address,
-        amount: { greaterThanEqualTo: 0 },
-      });
-    } else {
-      assert(false, 'Unsupported tx type of the asset A');
-    }
-
     if (assetB.id > 0) {
-      assert(txAssetBDeposit.typeEnum === TransactionType.AssetTransfer);
-      bDepositInBaseScale = (txAssetBDeposit.assetAmount as uint256) * this.assetBDecimalsScaleFromBase.value;
-    } else {
-      assert(txAssetBDeposit.typeEnum === TransactionType.Payment);
-      bDepositInBaseScale = (txAssetBDeposit.amount as uint256) * this.assetBDecimalsScaleFromBase.value;
-    }
-
-    if (txAssetBDeposit.typeEnum === TransactionType.AssetTransfer) {
-      const xfer = txAssetBDeposit as AssetTransferTxn;
-      verifyAssetTransferTxn(xfer, {
+      verifyAssetTransferTxn(txAssetBDeposit as AssetTransferTxn, {
         assetReceiver: this.app.address,
         xferAsset: assetB,
-        assetAmount: { greaterThanEqualTo: 0 },
       });
-    } else if (txAssetBDeposit.typeEnum === TransactionType.Payment) {
-      const payTx = txAssetBDeposit as PayTxn;
-      verifyPayTxn(payTx, {
-        receiver: this.app.address,
-        amount: { greaterThanEqualTo: 0 },
-      });
+      bDepositInBaseScale = (txAssetBDeposit.assetAmount as uint256) * this.assetBDecimalsScaleFromBase.value;
     } else {
-      assert(false, 'Unsupported tx type of the asset B');
+      verifyPayTxn(txAssetBDeposit as PayTxn, {
+        receiver: this.app.address,
+      });
+      bDepositInBaseScale = (txAssetBDeposit.amount as uint256) * this.assetBDecimalsScaleFromBase.value;
     }
 
     // this.setDepositsValueIfNeeded(aDepositInBaseScale, bDepositInBaseScale,assetA,assetB);
@@ -541,13 +526,7 @@ export class BiatecClammPool extends Contract {
 
     const ret = this.processAddLiquidity(aDepositInBaseScale, bDepositInBaseScale, assetLpDelicmalScale2Scale, assetLp, true);
 
-    const newPrice = this.calculatePrice(
-      this.assetABalanceBaseScale.value, // assetAQuantity: uint256,
-      this.assetBBalanceBaseScale.value, // assetBQuantity: uint256,
-      this.priceMinSqrt.value, // priceMinSqrt: uint256,
-      this.priceMaxSqrt.value, // priceMaxSqrt: uint256,
-      this.Liquidity.value // liquidity: uint256
-    );
+    const newPrice = this.calculateCurrentPrice();
 
     this.currentPrice.value = newPrice as uint64;
     return ret;
@@ -688,27 +667,39 @@ export class BiatecClammPool extends Contract {
       // The previous implementation minted min(liquidityDelta, quadratic root) LP tokens and did not account for the
       // difference anywhere. That difference became liquidity owned by nobody - it could never be withdrawn by LP
       // holders nor by biatec (mainnet pool 3720188642 kept 57.26 L after all LP tokens were redeemed).
+      //
+      // When the rounded liquidity was a bit too low before (see payOutLiquidity), liquidityDelta includes the correction.
+      // It is a few micro-units of LP at most.
       const liquidityDelta = newLiquidity - oldLiquidity;
-      let lpDeltaBase = liquidityDelta;
-      if (lpDeltaBase > <uint256>0) {
-        // Base-scaled LP currently circulating outside the app account
-        const distributedBefore = ((Uint<256>(TOTAL_SUPPLY) as uint256) - (this.app.address.assetBalance(assetLp) as uint256)) * assetLpDelicmalScale2Scale;
-        const usersFeeLiquidity = this.LiquidityUsersFromFees.value;
-        if (distributedBefore > <uint256>0 && usersFeeLiquidity > <uint256>0) {
-          lpDeltaBase = (liquidityDelta * distributedBefore) / (distributedBefore + usersFeeLiquidity);
-        }
+      // LP entitlement in base scale, kept as a fraction so that the rounding loss below is measured exactly
+      let entitlement = liquidityDelta;
+      let entitlementDivisor = <uint256>1;
+      const distributedBefore = this.calculateSharingLiquidity(assetLp, <uint256>0, oldLiquidity);
+      if (distributedBefore > <uint256>0) {
+        entitlement = liquidityDelta * distributedBefore;
+        entitlementDivisor = distributedBefore + this.LiquidityUsersFromFees.value;
+      } else {
+        // without LP holders the remaining fee liquidity belongs to biatec
+        this.LiquidityBiatecFromFees.value = this.LiquidityBiatecFromFees.value + this.LiquidityUsersFromFees.value;
+        this.LiquidityUsersFromFees.value = <uint256>0;
       }
+      const lpDeltaBase = entitlement / entitlementDivisor;
       // Floor to LP token decimals. A deposit which does not reach one LP micro-unit is rejected instead of being
       // rounded up to one LP token (audit 2026-09-07 H-01: rounding must never favour the depositor).
       const lpTokensToSend = (lpDeltaBase / assetLpDelicmalScale2Scale) as uint64;
       assert(lpTokensToSend > 0, 'LP-ZERO-ERR');
+      // One LP micro-unit is worth (D + Lu) / D units of liquidity, so the floored part can be a noticeable share of a
+      // small deposit. Reject the deposit when it is more than 0.1%.
+      const roundingLoss = entitlement - (lpTokensToSend as uint256) * assetLpDelicmalScale2Scale * entitlementDivisor;
+      assert(roundingLoss * <uint256>MAX_LP_ROUNDING_LOSS_DIVISOR <= entitlement, 'LP-LOSS-ERR');
       // The part of the deposit which is not minted because existing LP tokens already carry fee liquidity
       // (liquidityDelta - lpDeltaBase, zero while no fees were collected) stays with the current LP token holders.
-      // The sub-micro-LP flooring remainder (< 1e-6 LP) is plain rounding in favour of the pool; it is not booked as
-      // fee income and can be swept by reconcileLiquidity.
+      // The sub-micro-LP flooring remainder (< 1e-6 LP) goes to biatec. Liquidity without an owner must not pile up,
+      // because bookFeeLiquidity would count it as LP in circulation.
       if (liquidityDelta > lpDeltaBase) {
         this.LiquidityUsersFromFees.value = this.LiquidityUsersFromFees.value + (liquidityDelta - lpDeltaBase);
       }
+      this.LiquidityBiatecFromFees.value = this.LiquidityBiatecFromFees.value + (lpDeltaBase % assetLpDelicmalScale2Scale);
       this.doAxfer(this.txn.sender, assetLp, lpTokensToSend);
       return lpTokensToSend as uint64;
     }
@@ -733,8 +724,80 @@ export class BiatecClammPool extends Contract {
     return newLiquidity;
   }
 
-  private setCurrentLiquidity(): void {
-    this.Liquidity.value = this.calculateCurrentLiquidity();
+  /** Price resulting from the current balances and liquidity of the pool */
+  private calculateCurrentPrice(): uint256 {
+    return this.calculatePrice(
+      this.assetABalanceBaseScale.value, // assetAQuantity: uint256,
+      this.assetBBalanceBaseScale.value, // assetBQuantity: uint256,
+      this.priceMinSqrt.value, // priceMinSqrt: uint256,
+      this.priceMaxSqrt.value, // priceMaxSqrt: uint256,
+      this.Liquidity.value // liquidity: uint256
+    );
+  }
+
+  /** Books liquidity which belongs to the holders of `distributed` LP and to VIRTUAL_LP; the share of VIRTUAL_LP goes to biatec */
+  private bookUsersLiquidity(liquidity: uint256, distributed: uint256): void {
+    const usersLiquidity = (liquidity * distributed) / (distributed + <uint256>VIRTUAL_LP);
+    this.LiquidityUsersFromFees.value = this.LiquidityUsersFromFees.value + usersLiquidity;
+    this.LiquidityBiatecFromFees.value = this.LiquidityBiatecFromFees.value + (liquidity - usersLiquidity);
+  }
+
+  /**
+   * LP in circulation (base scale) derived from the liquidity of the pool, for methods whose callers do not reference the
+   * LP token (swap, distributeExcessAssets). Reading the real supply would break these callers.
+   *
+   * It differs from the real supply in two cases:
+   * - LP tokens sent to the pool without removeLiquidity still count (they are burned together with their share), and so
+   *   does unowned liquidity of pools upgraded from older versions until reconcileLiquidity is called. Such pools must be
+   *   upgraded and reconciled while the services are paused (src/common/assertServicesPaused.ts).
+   *   See calculateSharingLiquidity.
+   * - It is too low by the rounding shortfall of the pool liquidity, see payOutLiquidity. In a fee split that favours
+   *   biatec. The shortfall is negligible unless the pool holds only dust: the narrower the price range, the more liquidity
+   *   the same dust stands for, so the fees booked in that state can go to biatec entirely.
+   */
+  private deriveDistributedLiquidity(liquidity: uint256): uint256 {
+    return this.calculateUnownedLiquidity(liquidity, <uint256>0);
+  }
+
+  /**
+   * LP (base scale) which shares the users' fee liquidity on mint and redemption: the real supply, or the derived one when
+   * it is higher. The fees were split by the derived supply, so it is used here as well.
+   */
+  private calculateSharingLiquidity(assetLp: AssetID, currentDeposit: uint256, liquidity: uint256): uint256 {
+    const real = this.calculateDistributedLiquidity(assetLp, currentDeposit);
+    const derived = this.deriveDistributedLiquidity(liquidity);
+    return derived > real ? derived : real;
+  }
+
+  /**
+   * Splits the liquidity earned in fees between the LP holders and biatec.
+   *
+   * @param oldLiquidity Liquidity before the fee was earned
+   */
+  private bookFeeLiquidity(feeLiquidity: uint256, oldLiquidity: uint256): void {
+    const biatecFee = this.appBiatecConfigProvider.value.globalState('f') as uint256;
+    const biatecLiquidity = feeLiquidity - (feeLiquidity * (s - biatecFee)) / s;
+    const distributed = this.deriveDistributedLiquidity(oldLiquidity);
+    this.LiquidityBiatecFromFees.value = this.LiquidityBiatecFromFees.value + biatecLiquidity;
+    this.bookUsersLiquidity(feeLiquidity - biatecLiquidity, distributed);
+  }
+
+  /** Liquidity which belongs neither to the holders of `distributed` LP nor to the fee accounts */
+  private calculateUnownedLiquidity(liquidity: uint256, distributed: uint256): uint256 {
+    const owned = distributed + this.LiquidityUsersFromFees.value + this.LiquidityBiatecFromFees.value;
+    if (liquidity <= owned) {
+      return <uint256>0;
+    }
+    return liquidity - owned;
+  }
+
+  /** The config must match, services must not be paused and only the fee executor from the config is allowed */
+  private checkFeeExecutor(appBiatecConfigProvider: AppID): void {
+    assert(appBiatecConfigProvider === this.appBiatecConfigProvider.value, 'E_CONFIG'); // Configuration app does not match
+    const addressExecutiveFee = appBiatecConfigProvider.globalState('ef') as Address;
+    const paused = appBiatecConfigProvider.globalState('s') as uint64;
+    assert(paused === 0, 'E_PAUSED'); // services are paused at the moment
+    assert(this.txn.sender === addressExecutiveFee, 'E_SENDER'); // Only fee executor setup in the config
   }
 
   private setCurrentLiquidityNonDecreasing(oldLiquidity: uint256): uint256 {
@@ -772,7 +835,6 @@ export class BiatecClammPool extends Contract {
     verifyAssetTransferTxn(txLpXfer, {
       assetReceiver: this.app.address,
       xferAsset: assetLp,
-      assetAmount: { greaterThanEqualTo: 0 },
     });
 
     this.verifyIdentity(appBiatecConfigProvider, appBiatecIdentityProvider);
@@ -786,13 +848,13 @@ export class BiatecClammPool extends Contract {
     const lpDelta = txLpXfer.assetAmount as uint256;
     const lpDeltaBase = lpDelta * assetLpDelicmalScale2Scale;
     let lpDeltaWithFees = lpDeltaBase;
-    const lpWithOthers = this.calculateDistributedLiquidity(assetLp, lpDelta);
+    const lpWithOthers = this.calculateSharingLiquidity(assetLp, lpDelta, this.Liquidity.value);
     if (lpWithOthers > <uint256>0) {
       const myPortionOfFeesCollected = (this.LiquidityUsersFromFees.value * lpDeltaBase) / lpWithOthers;
       lpDeltaWithFees = lpDeltaBase + myPortionOfFeesCollected;
       this.LiquidityUsersFromFees.value = this.LiquidityUsersFromFees.value - myPortionOfFeesCollected;
     }
-    const sentSomething = this.payOutLiquidity(lpDeltaWithFees, assetA, assetB);
+    const sentSomething = this.payOutLiquidity(lpDeltaWithFees, assetA, assetB, lpWithOthers - lpDeltaBase);
     // assert(aToSend64 > 0 || bToSend64 > 0, 'Removal of the liquidity would lead to zero withdrawal');
     assert(sentSomething, 'ERR-REM-ZERO');
     return lpDeltaWithFees / assetLpDelicmalScale2Scale;
@@ -802,22 +864,39 @@ export class BiatecClammPool extends Contract {
    * Sends the pro rata share of asset A and asset B for the given liquidity to the sender, reduces the tracked
    * balances and recalculates the liquidity. Shared by removeLiquidity and removeLiquidityAdmin.
    *
+   * The recalculated liquidity is rounded, so it may differ from what its owners hold in both directions:
+   * - when it is lower, the payout is calculated from the sum of all claims. The owners share the difference pro rata and
+   *   everybody can always redeem everything.
+   * - when it is higher, the difference is split like a fee, because liquidity without an owner must not pile up.
+   *
+   * @param distributed LP in circulation after the payout, in base scale
    * @returns true if at least one asset was sent
    */
-  private payOutLiquidity(lpDeltaWithFees: uint256, assetA: AssetID, assetB: AssetID): boolean {
-    const aToSend = this.calculateAssetAWithdrawOnLpDeposit(lpDeltaWithFees, this.assetABalanceBaseScale.value, this.Liquidity.value);
+  private payOutLiquidity(lpDeltaWithFees: uint256, assetA: AssetID, assetB: AssetID, distributed: uint256): boolean {
+    const oldLiquidity = this.Liquidity.value;
+    const otherClaims = distributed + this.LiquidityUsersFromFees.value + this.LiquidityBiatecFromFees.value;
+    let payoutBase = otherClaims + lpDeltaWithFees;
+    if (oldLiquidity > payoutBase) payoutBase = oldLiquidity;
+    const aToSend = this.calculateAssetAWithdrawOnLpDeposit(lpDeltaWithFees, this.assetABalanceBaseScale.value, payoutBase);
     const aToSend64 = (aToSend / this.assetADecimalsScaleFromBase.value) as uint64;
     if (aToSend64 > 0) {
       this.doAxfer(this.txn.sender, assetA, aToSend64);
     }
-    const bToSend = this.calculateAssetAWithdrawOnLpDeposit(lpDeltaWithFees, this.assetBBalanceBaseScale.value, this.Liquidity.value);
+    const bToSend = this.calculateAssetAWithdrawOnLpDeposit(lpDeltaWithFees, this.assetBBalanceBaseScale.value, payoutBase);
     const bToSend64 = (bToSend / this.assetBDecimalsScaleFromBase.value) as uint64;
     if (bToSend64 > 0) {
       this.doAxfer(this.txn.sender, assetB, bToSend64);
     }
     this.assetABalanceBaseScale.value = this.assetABalanceBaseScale.value - aToSend;
     this.assetBBalanceBaseScale.value = this.assetBBalanceBaseScale.value - bToSend;
-    this.setCurrentLiquidity();
+    const newLiquidity = this.calculateCurrentLiquidity();
+    this.Liquidity.value = newLiquidity;
+    // Only the liquidity left by this payout is booked; older unowned liquidity is a matter of reconcileLiquidity
+    if (newLiquidity > otherClaims && newLiquidity + lpDeltaWithFees > oldLiquidity) {
+      let remainder = newLiquidity + lpDeltaWithFees - oldLiquidity;
+      if (remainder > newLiquidity - otherClaims) remainder = newLiquidity - otherClaims;
+      this.bookUsersLiquidity(remainder, distributed);
+    }
     return aToSend64 > 0 || bToSend64 > 0;
   }
 
@@ -829,6 +908,7 @@ export class BiatecClammPool extends Contract {
    * @param appBiatecConfigProvider Biatec config app. Only addressExecutiveFee is allowed to execute this method.
    * @param assetA Asset A
    * @param assetB Asset B
+   * @param assetLp LP token. Its supply is read, so the call must reference the asset (since BIATEC-CLAMM-01-06-09).
    * @param amount Amount to withdraw. If zero, removes all available lps from fees.
    *
    * @returns LP position reduced
@@ -861,8 +941,9 @@ export class BiatecClammPool extends Contract {
       lpDeltaWithFees <= this.LiquidityBiatecFromFees.value,
       'ERR-TOO-MUCH' // 'Biatec cannot take more lp then is collected in fees'
     );
+    const distributed = this.calculateSharingLiquidity(assetLp, <uint256>0, this.Liquidity.value);
     this.LiquidityBiatecFromFees.value = this.LiquidityBiatecFromFees.value - lpDeltaWithFees;
-    this.payOutLiquidity(lpDeltaWithFees, assetA, assetB);
+    this.payOutLiquidity(lpDeltaWithFees, assetA, assetB, distributed);
     return lpDeltaWithFees / assetLpDelicmalScale2Scale;
   }
 
@@ -871,9 +952,12 @@ export class BiatecClammPool extends Contract {
    * (Liquidity - distributedLp - LiquidityUsersFromFees - LiquidityBiatecFromFees).
    *
    * Pools deployed with BIATEC-CLAMM-01-06-04 and earlier could accumulate such liquidity in addLiquidity.
-   * While LP tokens are in circulation the amount is credited to the LP holders (LiquidityUsersFromFees).
-   * If no LP token is in circulation it is credited to biatec (LiquidityBiatecFromFees) so that it can be
-   * withdrawn with removeLiquidityAdmin and returned to the affected liquidity providers.
+   * While LP tokens are in circulation the amount is credited to the LP holders (LiquidityUsersFromFees), except for
+   * the share of VIRTUAL_LP. That share, or everything if no LP token is in circulation, is credited to biatec
+   * (LiquidityBiatecFromFees) so that it can be withdrawn with removeLiquidityAdmin and returned to the affected
+   * liquidity providers. LP tokens sent to the pool with a plain transfer are booked the same way.
+   *
+   * The liquidity is recalculated first. Call this method on every pool upgraded from an older version.
    *
    * Only addressExecutiveFee is allowed to execute this method.
    *
@@ -888,16 +972,19 @@ export class BiatecClammPool extends Contract {
     assert(appBiatecConfigProvider === this.appBiatecConfigProvider.value, 'E_CONFIG');
     const addressExecutiveFee = appBiatecConfigProvider.globalState('ef') as Address;
     assert(this.txn.sender === addressExecutiveFee, 'ERR-EXEC-ONLY');
+    increaseOpcodeBudget();
+    increaseOpcodeBudget();
+    // older versions stored a less precise liquidity
+    this.Liquidity.value = this.calculateCurrentLiquidity();
     const distributed = this.calculateDistributedLiquidity(assetLp, <uint256>0);
-    const owned = distributed + this.LiquidityUsersFromFees.value + this.LiquidityBiatecFromFees.value;
-    if (this.Liquidity.value <= owned) {
-      return <uint256>0;
-    }
-    const unowned = this.Liquidity.value - owned;
-    if (distributed > <uint256>0) {
-      this.LiquidityUsersFromFees.value = this.LiquidityUsersFromFees.value + unowned;
-    } else {
-      this.LiquidityBiatecFromFees.value = this.LiquidityBiatecFromFees.value + unowned;
+    const unowned = this.calculateUnownedLiquidity(this.Liquidity.value, distributed);
+    if (unowned > <uint256>0) {
+      // The unowned liquidity counted as LP in circulation, so it also has a share in the fees. Split it the same way.
+      // Fees booked by older versions cannot be told apart, their holders give up at most VIRTUAL_LP / (D + VIRTUAL_LP).
+      const usersFees = this.LiquidityUsersFromFees.value;
+      const unownedFees = (usersFees * unowned) / (distributed + unowned);
+      this.LiquidityUsersFromFees.value = usersFees - unownedFees;
+      this.bookUsersLiquidity(unowned + unownedFees, distributed);
     }
     return unowned;
   }
@@ -997,23 +1084,19 @@ export class BiatecClammPool extends Contract {
     let feeAmountBForStatsInBaseScale = 0;
 
     let isAssetA = false;
+    let amountIn: uint64 = 0; // in asset decimals
     if (txSwap.typeEnum === TransactionType.Payment) {
       isAssetA = assetA.id === 0; // if asset A is native token, then it is asset A
+      amountIn = txSwap.amount;
     } else {
       isAssetA = txSwap.xferAsset === assetA;
+      amountIn = txSwap.assetAmount;
     }
     let realSwapBaseDecimals = <uint256>0;
     let inAssetInBaseScale = <uint256>0;
     if (isAssetA) {
-      let assetInAssetDecimals = <uint256>0;
-      if (txSwap.typeEnum === TransactionType.Payment) {
-        assetInAssetDecimals = txSwap.amount as uint256;
-        amountAForStatsInAssetDecimals = txSwap.amount;
-      } else {
-        assetInAssetDecimals = txSwap.assetAmount as uint256;
-        amountAForStatsInAssetDecimals = txSwap.assetAmount;
-      }
-      inAssetInBaseScale = (assetInAssetDecimals * this.assetADecimalsScaleFromBase.value) as uint256;
+      amountAForStatsInAssetDecimals = amountIn;
+      inAssetInBaseScale = ((amountIn as uint256) * this.assetADecimalsScaleFromBase.value) as uint256;
       const inAssetAfterFee = (inAssetInBaseScale * feesMultiplier) / s;
 
       let toSwap = this.calculateAssetBWithdrawOnAssetADeposit(
@@ -1039,10 +1122,6 @@ export class BiatecClammPool extends Contract {
       }
       const toSwapBDecimals = realSwapBDecimals as uint64;
       ret = toSwapBDecimals;
-      if (minimumToReceive > 0) {
-        // if minimumToReceive == 0, do not restrict the price
-        assert(toSwapBDecimals >= minimumToReceive, 'Minimum to receive is not met');
-      }
 
       amountBForStatsInAssetDecimals = toSwapBDecimals;
 
@@ -1053,15 +1132,8 @@ export class BiatecClammPool extends Contract {
     }
     // SWAP B to A
     if (!isAssetA) {
-      let assetInAssetDecimals = <uint256>0;
-      if (txSwap.typeEnum === TransactionType.Payment) {
-        assetInAssetDecimals = txSwap.amount as uint256;
-        amountBForStatsInAssetDecimals = txSwap.amount;
-      } else {
-        assetInAssetDecimals = txSwap.assetAmount as uint256;
-        amountBForStatsInAssetDecimals = txSwap.assetAmount;
-      }
-      inAssetInBaseScale = (assetInAssetDecimals * this.assetBDecimalsScaleFromBase.value) as uint256;
+      amountBForStatsInAssetDecimals = amountIn;
+      inAssetInBaseScale = ((amountIn as uint256) * this.assetBDecimalsScaleFromBase.value) as uint256;
       const inAssetAfterFee = (inAssetInBaseScale * feesMultiplier) / s;
       let toSwap = this.calculateAssetAWithdrawOnAssetBDeposit(
         inAssetAfterFee,
@@ -1086,16 +1158,15 @@ export class BiatecClammPool extends Contract {
       }
       const toSwapADecimals = realSwapADecimals as uint64;
       ret = toSwapADecimals;
-      if (minimumToReceive > 0) {
-        // if minimumToReceive == 0, do not restrict the price
-        assert(toSwapADecimals >= minimumToReceive, 'Minimum to receive is not met');
-      }
       amountAForStatsInAssetDecimals = toSwapADecimals;
       this.doAxfer(this.txn.sender, assetA, toSwapADecimals);
 
       this.assetBBalanceBaseScale.value = this.assetBBalanceBaseScale.value + inAssetInBaseScale;
       this.assetABalanceBaseScale.value = this.assetABalanceBaseScale.value - realSwapBaseDecimals;
     }
+    // minimumToReceive == 0 does not restrict the price
+    assert(ret >= minimumToReceive, 'Minimum to receive is not met');
+
     const oldL = this.Liquidity.value;
     const newL = this.setCurrentLiquidityNonDecreasing(oldL);
 
@@ -1117,24 +1188,9 @@ export class BiatecClammPool extends Contract {
       feeAmountBForStatsInBaseScale = feeB256 as uint64;
     }
 
-    const biatecFee = this.appBiatecConfigProvider.value.globalState('f') as uint256;
-    if (biatecFee === <uint256>0) {
-      const usersLiquidityFromFeeIncrement = diff;
-      this.LiquidityUsersFromFees.value = this.LiquidityUsersFromFees.value + usersLiquidityFromFeeIncrement;
-    } else {
-      const usersLiquidityFromFeeIncrement = (diff * (s - biatecFee)) / s;
-      const biatecLiquidityFromFeeIncrement = diff - usersLiquidityFromFeeIncrement;
-      this.LiquidityUsersFromFees.value = this.LiquidityUsersFromFees.value + usersLiquidityFromFeeIncrement;
-      this.LiquidityBiatecFromFees.value = this.LiquidityBiatecFromFees.value + biatecLiquidityFromFeeIncrement;
-    }
+    this.bookFeeLiquidity(diff, oldL);
 
-    const newPrice = this.calculatePrice(
-      this.assetABalanceBaseScale.value, // assetAQuantity: uint256,
-      this.assetBBalanceBaseScale.value, // assetBQuantity: uint256,
-      this.priceMinSqrt.value, // priceMinSqrt: uint256,
-      this.priceMaxSqrt.value, // priceMaxSqrt: uint256,
-      this.Liquidity.value // liquidity: uint256
-    );
+    const newPrice = this.calculateCurrentPrice();
     assert(amountAForStatsInAssetDecimals > 0 && amountBForStatsInAssetDecimals > 0, 'Stats to register must not be empty');
 
     const assetADelicmalScale2Scale: uint64 = this.assetADecimalsScaleFromBase.value as uint64;
@@ -1203,16 +1259,7 @@ export class BiatecClammPool extends Contract {
     increaseOpcodeBudget();
     this.checkAssetsAB(assetA, assetB);
 
-    assert(appBiatecConfigProvider === this.appBiatecConfigProvider.value, 'E_CONFIG'); // assert(appBiatecConfigProvider === this.appBiatecConfigProvider.value, 'Configuration app does not match');
-    const addressExecutiveFee = appBiatecConfigProvider.globalState('ef') as Address;
-
-    const paused = appBiatecConfigProvider.globalState('s') as uint64;
-    assert(paused === 0, 'E_PAUSED'); // services are paused at the moment
-
-    assert(
-      this.txn.sender === addressExecutiveFee,
-      'E_SENDER' // 'Only fee executor setup in the config can take the collected fees'
-    );
+    this.checkFeeExecutor(appBiatecConfigProvider);
     let distributedAmountA = this.assetABalanceBaseScale.value + amountA;
     let distributedAmountB = this.assetBBalanceBaseScale.value + amountB;
     const isSameAssetPool = assetA.id === assetB.id;
@@ -1250,24 +1297,9 @@ export class BiatecClammPool extends Contract {
     // liquidity increase is the result of the asset a and asset b deposit
     const diff = (newL - oldL) as uint256; // difference is the lp increment by fees .. ready to be split between users and biatec
 
-    const biatecFee = this.appBiatecConfigProvider.value.globalState('f') as uint256;
-    if (biatecFee === <uint256>0) {
-      const usersLiquidityFromFeeIncrement = diff;
-      this.LiquidityUsersFromFees.value = this.LiquidityUsersFromFees.value + usersLiquidityFromFeeIncrement;
-    } else {
-      const usersLiquidityFromFeeIncrement = (diff * (s - biatecFee)) / s;
-      const biatecLiquidityFromFeeIncrement = diff - usersLiquidityFromFeeIncrement;
-      this.LiquidityUsersFromFees.value = this.LiquidityUsersFromFees.value + usersLiquidityFromFeeIncrement;
-      this.LiquidityBiatecFromFees.value = this.LiquidityBiatecFromFees.value + biatecLiquidityFromFeeIncrement;
-    }
+    this.bookFeeLiquidity(diff, oldL);
 
-    const newPrice = this.calculatePrice(
-      this.assetABalanceBaseScale.value, // assetAQuantity: uint256,
-      this.assetBBalanceBaseScale.value, // assetBQuantity: uint256,
-      this.priceMinSqrt.value, // priceMinSqrt: uint256,
-      this.priceMaxSqrt.value, // priceMaxSqrt: uint256,
-      this.Liquidity.value // liquidity: uint256
-    );
+    const newPrice = this.calculateCurrentPrice();
     this.currentPrice.value = newPrice as uint64;
     return diff;
   }
@@ -1289,16 +1321,7 @@ export class BiatecClammPool extends Contract {
   withdrawExcessAssets(appBiatecConfigProvider: AppID, assetA: AssetID, assetB: AssetID, amountA: uint64, amountB: uint64): uint64 {
     this.checkAssetsAB(assetA, assetB);
 
-    assert(appBiatecConfigProvider === this.appBiatecConfigProvider.value, 'E_CONFIG'); // assert(appBiatecConfigProvider === this.appBiatecConfigProvider.value, 'Configuration app does not match');
-    const addressExecutiveFee = appBiatecConfigProvider.globalState('ef') as Address;
-
-    const paused = appBiatecConfigProvider.globalState('s') as uint64;
-    assert(paused === 0, 'E_PAUSED'); // services are paused at the moment
-
-    assert(
-      this.txn.sender === addressExecutiveFee,
-      'E_SENDER' // 'Only fee executor setup in the config can take the collected fees'
-    );
+    this.checkFeeExecutor(appBiatecConfigProvider);
 
     if (amountA > 0) {
       this.doAxfer(this.txn.sender, assetA, amountA);
@@ -1342,16 +1365,7 @@ export class BiatecClammPool extends Contract {
    * Only addressExecutiveFee is allowed to execute this method.
    */
   sendOfflineKeyRegistration(appBiatecConfigProvider: AppID): void {
-    assert(appBiatecConfigProvider === this.appBiatecConfigProvider.value, 'E_CONFIG'); // assert(appBiatecConfigProvider === this.appBiatecConfigProvider.value, 'Configuration app does not match');
-    const addressExecutiveFee = appBiatecConfigProvider.globalState('ef') as Address;
-
-    const paused = appBiatecConfigProvider.globalState('s') as uint64;
-    assert(paused === 0, 'E_PAUSED'); // services are paused at the moment
-
-    assert(
-      this.txn.sender === addressExecutiveFee,
-      'E_SENDER' // 'Only fee executor setup in the config can take the collected fees'
-    );
+    this.checkFeeExecutor(appBiatecConfigProvider);
     sendOfflineKeyRegistration({ fee: 0 });
   }
 
@@ -1361,16 +1375,7 @@ export class BiatecClammPool extends Contract {
    * Only addressExecutiveFee is allowed to execute this method.
    */
   doAppCall(appBiatecConfigProvider: AppID, appCallParams: AppCallParams, apps: AppID[], assets: AssetID[], accounts: Address[], appArgs: bytes[]): void {
-    assert(appBiatecConfigProvider === this.appBiatecConfigProvider.value, 'E_CONFIG');
-    const addressExecutiveFee = appBiatecConfigProvider.globalState('ef') as Address;
-
-    const paused = appBiatecConfigProvider.globalState('s') as uint64;
-    assert(paused === 0, 'E_PAUSED'); // services are paused at the moment
-
-    assert(
-      this.txn.sender === addressExecutiveFee,
-      'E_SENDER' // 'Only fee executor setup in the config can take the collected fees'
-    );
+    this.checkFeeExecutor(appBiatecConfigProvider);
     // Audit 2026-09-07 L-01: the requested shape is executed exactly or rejected, never silently reshaped.
     // TEALScript cannot forward a dynamic bytes[] as individual application arguments (it would pass the raw array
     // as a single argument), so the supported argument counts are spelled out and any other count is rejected with
@@ -1490,23 +1495,15 @@ export class BiatecClammPool extends Contract {
     // D = x^2 * P1 + y^2/P2 + 2*x*y*sqrt(P1)/sqrt(P2) + 4*x*y - 4*x*y*sqrt(P1)/sqrt(P2)
     // D = D1       + D2     + D3                      + D4    - D5
 
-    // increaseOpcodeBudget();
-    // D1 = x^2 * P1
-    const D1 = (x * x * priceMin) / s / s;
-    // D2 = y^2/P2
-    const D2 = (y * y) / priceMax;
-    // D3 = 2*x*y*sqrt(P1)/sqrt(P2)
-    const D3_1 = <uint256>2 * x * y * priceMinSqrt;
-    const D3 = D3_1 / priceMaxSqrt / s;
-    // sqrt(10000/1000) = sqrt(10000)/sqrt(1000)
-    // D4 = 4*x*y
-    const D4 = (<uint256>4 * x * y) / s;
-    // D5 = -4*x*y*sqrt(P1)/sqrt(P2)
-    const D5_1 = <uint256>4 * x * y * priceMinSqrt;
-    const D5 = D5_1 / priceMaxSqrt / s;
-    const D = D1 + D2 + D3 + D4 - D5;
-    const D_SQRT = sqrt(s * D);
-    return D_SQRT;
+    // The result is sqrt(s * D). Every term is multiplied by s before it is divided: with small balances the terms of D
+    // itself have only a few digits, and their rounding changed the liquidity by a noticeable part.
+    const xy2 = <uint256>2 * x * y;
+    // s * D1 = x^2 * P1
+    const D1 = (x * x * priceMin) / s;
+    // s * D2 = y^2/P2
+    const D2 = (s * y * y) / priceMax;
+    // s * (D4 + D3 - D5) = 4*x*y - 2*x*y*sqrt(P1)/sqrt(P2)
+    return sqrt(D1 + D2 + <uint256>2 * xy2 - (xy2 * priceMinSqrt) / priceMaxSqrt);
   }
 
   /**

@@ -3,7 +3,7 @@
     { "x": 2, "y": 0, "p": 1, "p1": 1, "p2": 1.5625, "lpTokensToReceive": 10 },
     { "x": 0, "y": 0.25, "p": 1.5625, "p1": 1, "p2": 1.5625, "lpTokensToReceive": 1 },
     { "x": 0.2, "y": 0, "p": 1, "p1": 1, "p2": 1.5625, "lpTokensToReceive": 1 },
-    { "x": 0.00001, "y": 0, "p": 1, "p1": 1, "p2": 1.5625, "lpTokensToReceive": 0.000025 }
+    { "x": 0.00001, "y": 0, "p": 1, "p1": 1, "p2": 1.5625, "lpTokensToReceive": 0.00005 }
   ],
   "addLiquiditySecond": [
     {
@@ -48,9 +48,9 @@
       "p": 1,
       "p1": 1,
       "p2": 1.5625,
-      "lpTokensToReceive": 0.000025,
-      "lpTokensToWithdraw": 0.000025,
-      "expected": 0.000025
+      "lpTokensToReceive": 0.00005,
+      "lpTokensToWithdraw": 0.00005,
+      "expected": 0.00005
     }
   ]
 }

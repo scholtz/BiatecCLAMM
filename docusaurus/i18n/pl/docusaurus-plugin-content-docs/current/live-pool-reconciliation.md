@@ -36,6 +36,13 @@ Wersja `BIATEC-CLAMM-01-06-05` dodaje metodę `reconcileLiquidity(appBiatecConfi
 
 Metoda jest idempotentna: na spójnej puli zwraca `0` i niczego nie zmienia.
 
+Od wersji `BIATEC-CLAMM-01-06-09` w pierwszym przypadku część przypadająca na `VIRTUAL_LP` (0,0001 LP) zwiększa `LiquidityBiatecFromFees`,
+zob. [Liquidity Fee Protection](./liquidity-fee-protection). Od tej wersji LP w obiegu jest przy księgowaniu opłaty wyliczane
+z płynności puli, dlatego pule z płynnością bez właściciela uzgodnij zaraz po aktualizacji; do tego czasu jest ona przy podziale
+opłat, mintowaniu i wykupie liczona jako LP w obiegu. Skrypty aktualizujące działają tylko przy wstrzymanej usłudze (krok 3).
+Wywołaj `reconcileLiquidity` w każdej zaktualizowanej puli, ponieważ przelicza ono także płynność zapisaną przez starszą, mniej
+dokładną wersję.
+
 ## Kroki {#-steps}
 
 1. **Wdróż kontrakt.** Scal (merge) tę zmianę, uruchom `pnpm test` (wszystkie zestawy testów muszą przejść, w tym `__test__/pool/mainnet-replay-3720188642.test.ts`), podbij wersję pakietu i opublikuj pakiet npm (`pnpm run build-package && pnpm run publish-package`), aby integratorzy otrzymali wygenerowanego na nowo klienta z metodą `reconcileLiquidity`.
@@ -49,6 +56,7 @@ Metoda jest idempotentna: na spójnej puli zwraca `0` i niczego nie zmienia.
      args: { appBiatecConfigProvider, assetA, assetB, assetLp },
      appReferences: [appBiatecConfigProvider],
      assetReferences: [assetA, assetB, assetLp].filter((a) => a > 0n),
+     extraFee: AlgoAmount.MicroAlgos(2000), // od 01-06-09: 2 transakcje wewnętrzne
    });
    ```
 
