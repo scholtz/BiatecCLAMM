@@ -5,8 +5,8 @@ import clammRemoveLiquiditySender from '../../src/biatecClamm/sender/clammRemove
 
 describe('Fresh audit 2026-09-07 reproductions', () => {
   // H-01: a deposit smaller than one LP micro-unit used to be rounded UP to one LP token. In an 8-decimal pool a
-  // deposit of 1 base unit of asset A then redeemed 49 units. Such deposits are now rejected (LP-ZERO-ERR) and a
-  // deposit which reaches one LP micro-unit never redeems more than it deposited.
+  // deposit of 1 base unit of asset A then redeemed 49 units. Such deposits are now rejected (LP-ZERO-ERR) and
+  // an accepted deposit never redeems more than it deposited.
   test('minimum LP mint no longer lets an eight-decimal deposit redeem more asset A', async () => {
     const { algod, clientBiatecClammPoolProvider, clientBiatecConfigProvider, clientBiatecIdentityProvider, clientBiatecPoolProvider } = await setupPool({
       assetA: 1n,
@@ -37,17 +37,17 @@ describe('Fresh audit 2026-09-07 reproductions', () => {
     const lpAfterRejected = await algod.accountAssetInformation(deployer.addr, assetLp).do();
     expect(lpAfterRejected.assetHolding!.amount).toBe(lpBefore.assetHolding!.amount);
 
-    // in this flat 1:1 pool 1 base-scale unit of asset A adds 1 unit of liquidity, so 120 units of the 8-decimal asset A
-    // (1200 base-scale units) add 1.2 LP micro-units: exactly one LP micro-unit is minted, the remainder stays with the LP holders
-    await clammAddLiquiditySender({ ...common, clientBiatecPoolProvider: clientBiatecPoolProvider.appClient, assetADeposit: 120n, assetBDeposit: 0n });
+    // in this flat 1:1 pool 1 base-scale unit of asset A adds 1 unit of liquidity, so 100_020 units of the 8-decimal asset A
+    // (1_000_200 base-scale units) add 1000.2 LP micro-units: exactly 1000 are minted, the remainder stays with the LP holders
+    await clammAddLiquiditySender({ ...common, clientBiatecPoolProvider: clientBiatecPoolProvider.appClient, assetADeposit: 100_020n, assetBDeposit: 0n });
     const lpAfter = await algod.accountAssetInformation(deployer.addr, assetLp).do();
     const minted = lpAfter.assetHolding!.amount - lpBefore.assetHolding!.amount;
-    expect(minted).toBe(1n);
+    expect(minted).toBe(1_000n);
     await clammRemoveLiquiditySender({ ...common, lpToSend: minted });
     const after = await algod.accountAssetInformation(deployer.addr, assetAId).do();
     // the depositor must never get back more than deposited
     expect(after.assetHolding!.amount - before.assetHolding!.amount).toBeLessThanOrEqual(0n);
-    // one LP micro-unit redeems ~50 units of A and ~5 units of B; the 20 units of rounding remainder stay with the pool
-    expect(after.assetHolding!.amount - before.assetHolding!.amount).toBeGreaterThanOrEqual(-120n);
+    // 1000 LP micro-units redeem ~50_000 units of A and ~500 units of B; the 20 units of rounding remainder stay with the pool
+    expect(after.assetHolding!.amount - before.assetHolding!.amount).toBeGreaterThanOrEqual(-100_020n);
   });
 });

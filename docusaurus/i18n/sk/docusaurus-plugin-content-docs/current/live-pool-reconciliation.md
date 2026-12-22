@@ -36,6 +36,13 @@ Verzia `BIATEC-CLAMM-01-06-05` pridáva metódu `reconcileLiquidity(appBiatecCon
 
 Metóda je idempotentná: na konzistentnom poole vráti `0` a nič nezmení.
 
+Od verzie `BIATEC-CLAMM-01-06-09` sa v prvom prípade podiel `VIRTUAL_LP` (0,0001 LP) pripíše do `LiquidityBiatecFromFees`,
+pozri [Liquidity Fee Protection](./liquidity-fee-protection). Od tejto verzie sa LP v obehu pri zaúčtovaní poplatku odvodzuje
+z likvidity poolu, preto pooly s likviditou bez vlastníka zosúlaďte hneď po aktualizácii; dovtedy sa pri delení poplatkov, minte a výbere
+počíta ako LP v obehu. Aktualizačné skripty sa spustia, len ak je služba pozastavená (krok 3).
+Zavolajte `reconcileLiquidity` na každom aktualizovanom poole, pretože prepočíta aj likviditu uloženú staršou, menej presnou
+verziou.
+
 ## Kroky {#-steps}
 
 1. **Vydajte kontrakt.** Zlúčte (merge) túto zmenu, spustite `pnpm test` (všetky testovacie sady musia prejsť, vrátane `__test__/pool/mainnet-replay-3720188642.test.ts`), zvýšte verziu balíka a publikujte npm balík (`pnpm run build-package && pnpm run publish-package`), aby integrátori dostali pregenerovaného klienta s `reconcileLiquidity`.
@@ -49,6 +56,7 @@ Metóda je idempotentná: na konzistentnom poole vráti `0` a nič nezmení.
      args: { appBiatecConfigProvider, assetA, assetB, assetLp },
      appReferences: [appBiatecConfigProvider],
      assetReferences: [assetA, assetB, assetLp].filter((a) => a > 0n),
+     extraFee: AlgoAmount.MicroAlgos(2000), // od 01-06-09: 2 vnútorné transakcie
    });
    ```
 

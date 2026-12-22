@@ -9,6 +9,7 @@ import { BiatecPoolProviderClient, BiatecPoolProviderFactory } from '../../contr
 import { BiatecClammPoolFactory } from '../../contracts/clients/BiatecClammPoolClient';
 import { BiatecClammPoolClient } from '../../dist';
 import getPools from '../biatecClamm/getPools';
+import assertServicesPaused from '../common/assertServicesPaused';
 import getContractVersion from '../common/getContractVersion';
 import { getOnChainApprovalSha256, loadApprovalFromArc56, verifyDeployedApproval } from '../common/verifyApprovalProgram';
 
@@ -125,6 +126,8 @@ const app = async () => {
   const expectedApproval = loadApprovalFromArc56(path.join(__dirname, '../../contracts/artifacts/BiatecClammPool.arc56.json'));
   console.log('Approval program to be deployed sha256:', expectedApproval.sha256);
 
+  await assertServicesPaused(algorand.client.algod, appBiatecConfigProvider);
+
   for (const pool of pools) {
     const currentSha256 = await getOnChainApprovalSha256(algorand.client.algod, BigInt(pool.appId));
     if (currentSha256 === expectedApproval.sha256) {
@@ -149,6 +152,7 @@ const app = async () => {
 
     await verifyDeployedApproval(algorand.client.algod, BigInt(pool.appId), expectedApproval);
   }
+  console.log('Call reconcileLiquidity on every upgraded pool before the services are resumed');
   console.log(`${Date()} Deploy DONE`);
 };
 

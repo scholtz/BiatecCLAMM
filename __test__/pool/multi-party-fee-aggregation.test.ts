@@ -40,6 +40,7 @@ import {
   clammAddLiquiditySender,
   type TransactionSignerAccount,
 } from './shared-setup';
+import { expectOnlyRemaindersBooked, virtualFeeShare } from './audit-2026-09-07-helpers';
 import clammSwapSender from '../../src/biatecClamm/sender/clammSwapSender';
 import clammRemoveLiquiditySender from '../../src/biatecClamm/sender/clammRemoveLiquiditySender';
 import clammRemoveLiquidityAdminSender from '../../src/biatecClamm/sender/clammRemoveLiquidityAdminSender';
@@ -186,9 +187,9 @@ describe('BiatecClammPool - Multi-Party Fee & Liquidity Aggregation', () => {
     const lpAlice = (await getAssetBalance(algod, alice.addr.toString(), assetLp)) * LP_SCALE;
     expect(lpAlice).toBe(stateAfterAlice.D);
     expect(stateAfterAlice.Lu).toBe(0n);
-    expect(stateAfterAlice.Lb).toBe(0n);
-    expect(stateAfterAlice.unowned).toBeGreaterThanOrEqual(0n);
-    expect(stateAfterAlice.unowned).toBeLessThan(LP_SCALE);
+    // the flooring remainder of the minted LP goes to biatec, nothing is left without an owner
+    expectOnlyRemaindersBooked(0n, stateAfterAlice.Lb, 1n);
+    expect(stateAfterAlice.unowned).toBe(0n);
 
     // --- Epoch 2 (t1): Trader executes swaps while ONLY Alice is in the pool ---
     await clammSwapSender({
@@ -330,8 +331,9 @@ describe('BiatecClammPool - Multi-Party Fee & Liquidity Aggregation', () => {
     const finalState = await readPoolAccounting(algod, poolClient, assetLp);
     expect(finalState.D).toBe(0n);
     expect(finalState.Lu).toBe(0n);
-    // Only sub-micro-LP rounding dust (< 2 micro-LP) remains in the pool
-    expect(finalState.L).toBeLessThan(2n * LP_SCALE);
+    // Only the rounding remainders of the 2 deposits and the VIRTUAL_LP share of the fees (below 1 micro-LP for each of the 4 swaps) remain
+    expect(finalState.L - finalState.Lb).toBeLessThan(LP_SCALE);
+    expect(finalState.Lb).toBeLessThan(2n * LP_SCALE + 4n * LP_SCALE);
   });
 
   test('2. Withdrawal order independence (Alice first vs Bob first) and Biatec protocol fee isolation', async () => {
@@ -414,8 +416,8 @@ describe('BiatecClammPool - Multi-Party Fee & Liquidity Aggregation', () => {
       });
 
       const sAfterBob = await readPoolAccounting(algod, poolClient, assetLp);
-      // Biatec protocol fees Lb must not be altered when Bob adds liquidity
-      expect(sAfterBob.Lb).toBe(sAfterSwap1.Lb);
+      // Biatec protocol fees Lb must not be altered when Bob adds liquidity, except for the rounding remainder
+      expectOnlyRemaindersBooked(sAfterSwap1.Lb, sAfterBob.Lb, 1n);
 
       // Swaps at t3
       await clammSwapSender({
@@ -694,7 +696,7 @@ describe('BiatecClammPool - Multi-Party Fee & Liquidity Aggregation', () => {
     });
     const sEpoch3 = await assertConservationInvariant('after Epoch 3 swap', 4n);
     expect(sEpoch3.Lb).toBeGreaterThan(sEpoch2.Lb);
-    expect(sAfterBob.Lb).toBe(sEpoch1.Lb);
+    expectOnlyRemaindersBooked(sEpoch1.Lb, sAfterBob.Lb, 1n);
 
     // Step 8: Charlie, Bob, and Alice withdraw all remaining LP tokens
     const charlieLpRem = await getAssetBalance(algod, charlie.addr.toString(), assetLp);
@@ -738,7 +740,7 @@ describe('BiatecClammPool - Multi-Party Fee & Liquidity Aggregation', () => {
     const sAfterAllUsers = await assertConservationInvariant('after all users withdraw', 7n);
     expect(sAfterAllUsers.D).toBe(0n);
     expect(sAfterAllUsers.Lu).toBe(0n);
-    expect(sAfterAllUsers.Lb).toBe(sEpoch3.Lb);
+    expectOnlyRemaindersBooked(sEpoch3.Lb, sAfterAllUsers.Lb, 3n);
   });
 
   test('4. Staking / excess-asset reward distribution across multiple LPs joining at different times', async () => {
@@ -816,8 +818,11 @@ describe('BiatecClammPool - Multi-Party Fee & Liquidity Aggregation', () => {
 
     const sAfterReward1 = await readPoolAccounting(algod, poolClient, assetLp);
     // 20 A + 20 B at price 1.0 = 40e9 liquidity; 90% = 36e9 to Lu, 10% = 4e9 to Lb
-    expect(sAfterReward1.Lu).toBe(BigInt(36 * SCALE));
-    expect(sAfterReward1.Lb).toBe(BigInt(4 * SCALE));
+    // except for the VIRTUAL_LP share (0.0001 of 200.0001 LP) of the users' part, which goes to Lb
+    const virtualShare1 = virtualFeeShare(BigInt(36 * SCALE), BigInt(200 * SCALE));
+    expect(virtualShare1).toBe(18_000n);
+    expect(sAfterReward1.Lu).toBe(BigInt(36 * SCALE) - virtualShare1);
+    expect(sAfterReward1.Lb).toBe(BigInt(4 * SCALE) + virtualShare1);
 
     // Step 3: Bob deposits 60 A + 60 B at t2 (after Reward 1)
     const bobABefore = await getAssetBalance(algod, bob.addr.toString(), assetAId);
@@ -903,7 +908,7 @@ describe('BiatecClammPool - Multi-Party Fee & Liquidity Aggregation', () => {
     const expectedBobRewardA = (BigInt(9 * SCALE_A) * 120n) / 356n;
     const expectedBobRewardB = (BigInt(9 * SCALE_B) * 120n) / 356n;
     expect(bobNetGainA).toBeLessThanOrEqual(expectedBobRewardA + 2n);
-    expect(bobNetGainA).toBeGreaterThanOrEqual(expectedBobRewardA - 100n);
+    expect(bobNetGainA).toBeGreaterThanOrEqual(expectedBobRewardA - virtualFeeShare(expectedBobRewardA, BigInt(300 * SCALE)) - 100n);
     expect(bobNetGainB).toBeLessThanOrEqual(expectedBobRewardB + 2n);
     expect(bobNetGainB).toBeGreaterThanOrEqual(expectedBobRewardB - 10n);
   });
@@ -1040,6 +1045,6 @@ describe('BiatecClammPool - Multi-Party Fee & Liquidity Aggregation', () => {
     expect(aliceEntitlementAfter).toBeGreaterThanOrEqual(aliceEntitlementBefore);
     expect(poolRealAAfter).toBeGreaterThanOrEqual(poolRealABefore);
     expect(poolRealBAfter).toBeGreaterThanOrEqual(poolRealBBefore);
-    expect(stateAfterCycling.Lb).toBe(stateBeforeCycling.Lb);
+    expectOnlyRemaindersBooked(stateBeforeCycling.Lb, stateAfterCycling.Lb, 10n); // 5 deposits and 5 withdrawals
   });
 });

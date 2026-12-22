@@ -231,6 +231,7 @@ const app = async () => {
     const { assetLp } = globalState;
     const liquidity = globalState.liquidity ?? 0n;
     const liquidityBiatecFromFees = globalState.liquidityBiatecFromFees ?? 0n;
+    const liquidityUsersFromFees = globalState.liquidityUsersFromFees ?? 0n;
     const assetABalanceBaseScale = globalState.assetABalanceBaseScale ?? 0n;
     const assetBBalanceBaseScale = globalState.assetBBalanceBaseScale ?? 0n;
     const assetADecimalsScaleFromBase = globalState.assetADecimalsScaleFromBase ?? 1n;
@@ -251,6 +252,7 @@ const app = async () => {
 
     const { assetAAmount, assetBAmount } = calculateFeeWithdrawal({
       liquidityBiatecFromFees,
+      liquidityUsersFromFees,
       liquidity,
       assetABalanceBaseScale,
       assetBBalanceBaseScale,

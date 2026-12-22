@@ -128,7 +128,7 @@ describe('BiatecClammPool - misc', () => {
         });
 
         const ret = await liqudidtyResult.return;
-        expect(ret?.valueOf()).toEqual(BigInt(t.lpTokensToReceive * 10 ** LP_TOKEN_DECIMALS));
+        expect(ret?.valueOf()).toEqual(BigInt(Math.round(t.lpTokensToReceive * 10 ** LP_TOKEN_DECIMALS)));
 
         const status2 = await clientBiatecClammPoolProvider.appClient.status({
           args: {
@@ -220,7 +220,7 @@ describe('BiatecClammPool - misc', () => {
         });
 
         const retLRemove = await liqudidtyRemoveResult.return;
-        expect(retLRemove?.valueOf()).toEqual(BigInt(t.retLRemove * 10 ** LP_TOKEN_DECIMALS));
+        expect(retLRemove?.valueOf()).toEqual(BigInt(Math.round(t.retLRemove * 10 ** LP_TOKEN_DECIMALS)));
 
         const status4 = await clientBiatecClammPoolProvider.appClient.status({
           args: {

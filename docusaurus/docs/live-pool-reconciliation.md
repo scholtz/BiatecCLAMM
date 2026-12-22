@@ -42,6 +42,13 @@ Negative values are rounding in favour of the LPs and need no action.
 
 It is idempotent: on a consistent pool it returns 0 and changes nothing.
 
+Since `BIATEC-CLAMM-01-06-09` the first case also credits the share of `VIRTUAL_LP` (0.0001 LP) to `LiquidityBiatecFromFees`,
+see [Liquidity Fee Protection](./liquidity-fee-protection). From that version on the LP in circulation is derived from the
+pool liquidity when a fee is booked, so reconcile pools with unowned liquidity right after the upgrade; until then it counts as
+circulating LP in the fee split, on mint and on redemption. The upgrade scripts refuse to run unless the service is paused (step 3).
+Call `reconcileLiquidity` on every upgraded pool, because it also recalculates the liquidity stored by the older, less precise
+version.
+
 ## Steps {#-steps}
 
 1. **Ship the contract.** Merge this change, run `pnpm test` (all suites must pass, including
@@ -64,6 +71,7 @@ It is idempotent: on a consistent pool it returns 0 and changes nothing.
      args: { appBiatecConfigProvider, assetA, assetB, assetLp },
      appReferences: [appBiatecConfigProvider],
      assetReferences: [assetA, assetB, assetLp].filter((a) => a > 0n),
+     extraFee: AlgoAmount.MicroAlgos(2000), // since 01-06-09: 2 inner transactions
    });
    ```
 

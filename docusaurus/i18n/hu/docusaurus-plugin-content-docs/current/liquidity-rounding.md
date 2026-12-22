@@ -14,10 +14,12 @@ Elsődleges fájl: `contracts/BiatecClammPool.algo.ts`
 - **Maximálisan megfigyelt**: Műveletenként ~10 alapegység (gyakran kevesebb, mint 0,000001 USD)
 - **Nem halmozódik exponenciálisan**: A veszteség lineáris a műveletek számával
 - **A pool értéke nő**: A kerekítés ellenére az LP tokenek értéke a kereskedési díjakból emelkedik
+- **Kerekítési korlát**: A szerződés `LP-LOSS-ERR` hibával elutasítja a betétet, ha a mintelt LP lefelé kerekítése a betét több mint 0,1%-ába kerülne. A legalább 0,001 LP-t mintelő betétek mindig megfelelnek. A korlát a mintelt LP lefelé kerekítésére vonatkozik; egy szinte üres, nagyon szűk ártartományú poolban maga az egész számos likviditásszámítás is durvább
+- **A likviditás pontossága**: A `BIATEC-CLAMM-01-06-09` verziótól a likviditásszámítás négyzetgyöke megőrzi az egyenlegek teljes pontosságát. A korábbi verziók előbb kerekítették a tagjait, ezért az eszköz körülbelül 0,001 egysége alatti poolok és betétek likviditása érezhetően alacsonyabb lehetett
 
 ### Miért történik ez {#-why-this-happens}
 
-Az LP tokenek mintelésekor a pool figyelembe veszi a felhalmozott díjakat: egy `delta` likviditású betétre `delta * distributedLp / (distributedLp + usersFeeLiquidity)` LP tokent mintel, az LP token tizedesjegyeire (6) lefelé kerekítve. A `delta - X` díjhígulási rész a meglévő LP-tulajdonosok javára (`LiquidityUsersFromFees`) kerül jóváírásra; a mikro-LP alatti lefelé kerekítési maradék a poolban marad, így a kerekítés mindig a poolnak kedvez az egyes befizetőkkel szemben. Ez megakadályozza, hogy támadók ismételt apró műveletekkel értéket szívjanak ki. A levezetéshez lásd: [Likviditási díjak védelme](./liquidity-fee-protection).
+Az LP tokenek mintelésekor a pool figyelembe veszi a felhalmozott díjakat: egy `delta` likviditású betétre `delta * distributedLp / (distributedLp + usersFeeLiquidity)` LP tokent mintel, az LP token tizedesjegyeire (6) lefelé kerekítve. A `delta - X` díjhígulási rész a meglévő LP-tulajdonosok javára (`LiquidityUsersFromFees`) kerül jóváírásra; a mikro-LP alatti lefelé kerekítési maradék a `LiquidityBiatecFromFees` értékét növeli, így a kerekítés mindig a poolnak kedvez az egyes befizetőkkel szemben. Ez megakadályozza, hogy támadók ismételt apró műveletekkel értéket szívjanak ki. A levezetéshez lásd: [Likviditási díjak védelme](./liquidity-fee-protection).
 
 ### Enyhítési stratégiák {#-mitigation-strategies}
 

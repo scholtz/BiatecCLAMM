@@ -11,11 +11,23 @@ import { fixture, algokit } from './shared-setup';
 
 export const LP_SCALE = 1000n; // LP token has 6 decimals, base scale has 9 -> 1 LP micro-unit = 1000 base units
 
+/** VIRTUAL_LP of the contract (0.0001 LP in base scale): biatec gets the share of the users' fees as if it held this LP. */
+export const VIRTUAL_LP = 100_000n;
+
+/** Part of `fee` which goes to biatec because of VIRTUAL_LP when `distributed` LP (base scale) circulates, rounded up. */
+export const virtualFeeShare = (fee: bigint, distributed: bigint) => fee - (fee * distributed) / (distributed + VIRTUAL_LP);
+
 export const signerFor = (account: algosdk.Account): TransactionSignerAccount => ({
   addr: account.addr,
   // eslint-disable-next-line no-unused-vars
   signer: async (txnGroup: algosdk.Transaction[], _indexesToSign: number[]) => txnGroup.map((tx) => tx.signTxn(account.sk)),
 });
+
+/** Biatec's fee account may only grow by the rounding remainders (below one LP micro-unit each) of `ops` deposits and withdrawals. */
+export const expectOnlyRemaindersBooked = (before: bigint, after: bigint, ops: bigint) => {
+  expect(after).toBeGreaterThanOrEqual(before);
+  expect(after - before).toBeLessThan(LP_SCALE * ops);
+};
 
 /**
  * Runs `send`, expects it to be rejected and checks the error text against `pattern`.

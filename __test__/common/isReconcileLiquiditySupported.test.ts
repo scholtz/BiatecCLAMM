@@ -14,9 +14,13 @@ describe('isReconcileLiquiditySupported', () => {
     expect(isReconcileLiquiditySupported('BIATEC-CLAMM-00-99-99')).toBe(false);
   });
 
-  test('accepts pools deployed with reconcileLiquidity or later', () => {
-    expect(isReconcileLiquiditySupported('BIATEC-CLAMM-01-06-05')).toBe(true);
-    expect(isReconcileLiquiditySupported('BIATEC-CLAMM-01-06-07')).toBe(true);
+  test('rejects versions which do not recalculate the liquidity (BIATEC-CLAMM-01-06-05 to 01-06-08)', () => {
+    expect(isReconcileLiquiditySupported('BIATEC-CLAMM-01-06-05')).toBe(false);
+    expect(isReconcileLiquiditySupported('BIATEC-CLAMM-01-06-08')).toBe(false);
+  });
+
+  test('accepts BIATEC-CLAMM-01-06-09 and later', () => {
+    expect(isReconcileLiquiditySupported('BIATEC-CLAMM-01-06-09')).toBe(true);
     expect(isReconcileLiquiditySupported('BIATEC-CLAMM-01-07-00')).toBe(true);
     expect(isReconcileLiquiditySupported('BIATEC-CLAMM-02-00-00')).toBe(true);
   });

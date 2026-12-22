@@ -33,7 +33,7 @@ const clammRemoveLiquidityAdminTxs = async (input: IClammRemoveLiquidityAdminTxs
     sender: account.addr,
     staticFee: algokit.microAlgos(12000),
     appReferences: [BigInt(appBiatecConfigProvider)],
-    assetReferences: [BigInt(assetA), BigInt(assetB)],
+    assetReferences: [BigInt(assetA), BigInt(assetB), BigInt(assetLp)],
     accountReferences: [],
   });
   return tx.transactions;

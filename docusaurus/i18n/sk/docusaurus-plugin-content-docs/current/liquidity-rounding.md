@@ -14,10 +14,12 @@ Primárny súbor: `contracts/BiatecClammPool.algo.ts`
 - **Maximálna pozorovaná**: ~10 základných jednotiek na operáciu (často menej ako $0.000001)
 - **Nezhromažďuje sa**: Strata je lineárna s počtom operácií, nie exponenciálna
 - **Hodnota poolu sa zvyšuje**: Napriek tomuto zaokrúhľovaniu vaše LP tokeny získavajú hodnotu z obchodných poplatkov
+- **Limit zaokrúhlenia**: Vklad sa odmietne s chybou `LP-LOSS-ERR`, ak by zaokrúhlenie namintovaných LP nadol stálo viac ako 0,1 % vkladu. Vklady, ktoré namintujú aspoň 0,001 LP, vždy prejdú. Limit sa týka zaokrúhľovania namintovaných LP; v takmer prázdnom poole s veľmi úzkym cenovým rozpätím je menej presný už samotný celočíselný výpočet likvidity
+- **Presnosť likvidity**: Od verzie `BIATEC-CLAMM-01-06-09` si odmocnina vo výpočte likvidity zachováva plnú presnosť zostatkov. Staršie verzie najprv zaokrúhlili jej členy, preto mohla byť likvidita poolov a vkladov pod približne 0,001 jednotky aktíva citeľne nižšia
 
 ### Prečo sa to deje {#-why-this-happens}
 
-Pri mintovaní LP tokenov pool zohľadňuje nahromadené poplatky: vklad likvidity `delta` namintuje `delta * distributedLp / (distributedLp + usersFeeLiquidity)` LP tokenov, zaokrúhlených nadol na desatinné miesta LP tokenu (6). Podiel riedenia poplatkov `delta - X` sa pripíše existujúcim držiteľom LP (`LiquidityUsersFromFees`); zvyšok zo zaokrúhlenia pod úrovňou mikro-LP zostáva v poole, takže zaokrúhľovanie vždy uprednostňuje pool pred jednotlivým vkladateľom. To zabraňuje útočníkom odčerpávať hodnotu prostredníctvom opakovaných malých operácií. Odvodenie nájdete v časti [Ochrana likviditných poplatkov](./liquidity-fee-protection).
+Pri mintovaní LP tokenov pool zohľadňuje nahromadené poplatky: vklad likvidity `delta` namintuje `delta * distributedLp / (distributedLp + usersFeeLiquidity)` LP tokenov, zaokrúhlených nadol na desatinné miesta LP tokenu (6). Podiel riedenia poplatkov `delta - X` sa pripíše existujúcim držiteľom LP (`LiquidityUsersFromFees`); zvyšok zo zaokrúhlenia pod úrovňou mikro-LP sa pripíše do `LiquidityBiatecFromFees`, takže zaokrúhľovanie vždy uprednostňuje pool pred jednotlivým vkladateľom. To zabraňuje útočníkom odčerpávať hodnotu prostredníctvom opakovaných malých operácií. Odvodenie nájdete v časti [Ochrana likviditných poplatkov](./liquidity-fee-protection).
 
 ### Stratégie zmiernenia {#-mitigation-strategies}
 

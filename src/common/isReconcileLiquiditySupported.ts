@@ -1,11 +1,11 @@
-// reconcileLiquidity was added to the BiatecClammPool contract in this release; see
+// First version whose reconcileLiquidity also recalculates the liquidity stored by older versions; see
 // contracts/BiatecClammPool.algo.ts reconcileLiquidity() docstring and scripts/survey-orphaned-liquidity.ts.
-const MIN_SUPPORTED_VERSION = 'BIATEC-CLAMM-01-06-05';
+const MIN_SUPPORTED_VERSION = 'BIATEC-CLAMM-01-06-09';
 
 /**
- * Pools deployed with an older approval program do not implement the reconcileLiquidity ABI method at all;
- * calling it on such a pool is rejected by the AVM's method router with an unhelpful 'err opcode executed'
- * (the call falls through to the router's default reject branch, outside any mapped source line).
+ * Pools have to be upgraded before they are reconciled. Versions 01-06-05 to 01-06-08 accept the call, but the pool would
+ * need it again after the upgrade. Versions up to 01-06-04 do not implement the method at all; the AVM's method router
+ * rejects the call with an unhelpful 'err opcode executed'.
  *
  * @param scver value of the pool's 'scver' global state key (BiatecClammPoolClient state.global.version)
  */

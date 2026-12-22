@@ -779,10 +779,15 @@ describe('BiatecClammPool - liquidity', () => {
       });
       // The minted LP amount is floored to LP token decimals (1 LP micro-unit = 1000 base liquidity units), the fee share
       // on exit and the withdrawal amounts are floored as well, so the newcomer may trail the deposit by the value of one
-      // LP micro-unit of liquidity in each asset plus two asset units - never more.
+      // LP micro-unit of liquidity in each asset plus two asset units. The deposit itself is rounded to whole asset units
+      // too, so it can be out of ratio by one unit of the other asset, which is worth more than one unit here
+      // (6 decimals against 8) - never more.
       const lpMicroUnitBase = 1000n;
-      const deltaAllowanceA = (lpMicroUnitBase * reservesAAfter) / liquidityAfter / scaleAFromBase + 2n;
-      const deltaAllowanceB = (lpMicroUnitBase * reservesBAfter) / liquidityAfter / scaleBFromBase + 2n;
+      const priceAfter = toBigInt((gsAfterAdd as any).currentPrice, 'currentPrice');
+      const unitBInA = (scaleBFromBase * scaleBig) / priceAfter / scaleAFromBase;
+      const unitAInB = (scaleAFromBase * priceAfter) / scaleBig / scaleBFromBase;
+      const deltaAllowanceA = (lpMicroUnitBase * reservesAAfter) / liquidityAfter / scaleAFromBase + 2n + unitBInA;
+      const deltaAllowanceB = (lpMicroUnitBase * reservesBAfter) / liquidityAfter / scaleBFromBase + 2n + unitAInB;
       console.log('Allowed rounding deficit for account C:', { deltaAllowanceA, deltaAllowanceB });
       expect(deltaA <= 0n).toBe(true);
       expect(deltaA >= -deltaAllowanceA).toBe(true);
