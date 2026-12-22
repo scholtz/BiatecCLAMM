@@ -44,7 +44,7 @@ Example:
 Run the following command to generate the bytecode hashes:
 
 ```bash
-npm run compute-bytecode-hashes
+pnpm run compute-bytecode-hashes
 ```
 
 Copy the output directly into the "Contract Bytecode Hashes" section of the audit template. These hashes verify that the audit was performed on the exact bytecode that was reviewed and provide cryptographic proof of the code version audited.
@@ -70,7 +70,7 @@ Recommended team composition:
 
 ```bash
 # Development environment
-- Node.js 18+ and npm
+- Node.js 26 and pnpm 11
 - Algorand sandbox or testnet access
 - Git and GitHub access
 - Code editor (VSCode recommended)
@@ -98,16 +98,16 @@ cd BiatecCLAMM
 git checkout [COMMIT_HASH]
 
 # Install dependencies
-npm install
+pnpm install
 
 # Build contracts
-npm run build
+pnpm run build
 
 # Run tests
-npm run test
+pnpm run test
 
 # Check test coverage
-npm run test -- --coverage
+pnpm run test --coverage
 ```
 
 ### 3. Documentation Review
@@ -162,10 +162,10 @@ Run automated tools on the codebase:
 
 ```bash
 # Lint the code
-npm run lint
+pnpm run lint
 
 # Run tests with coverage
-npm run test -- --coverage
+pnpm run test --coverage
 
 # Analyze test results
 # Look for:
@@ -178,7 +178,7 @@ npm run test -- --coverage
 
 ```bash
 # Check for known vulnerabilities
-npm audit
+pnpm audit
 
 # Review all dependencies
 npm list --all
@@ -324,10 +324,10 @@ Analyze `__test__/` directory:
 tree __test__/
 
 # Run tests and capture output
-npm run test 2>&1 | tee test-output.log
+pnpm run test 2>&1 | tee test-output.log
 
 # Generate coverage report
-npm run test -- --coverage --coverageDirectory=coverage
+pnpm run test --coverage --coverageDirectory=coverage
 ```
 
 Document:
@@ -773,7 +773,7 @@ Deliver:
 
    - Custom TEALScript analyzers
    - General TypeScript linters (ESLint)
-   - Dependency checkers (npm audit)
+   - Dependency checkers (pnpm audit)
 
 2. **Dynamic Analysis**:
 

@@ -119,7 +119,7 @@ V `contracts/BiatecClammPool.algo.ts` som zaviedol pomocné funkcie a malé zmen
 - Repozitár poskytuje Jest testy, ktoré cvičia AMM logiku a edge case s nulovým poplatkom. Spustenie cieleného testu sa vykonáva pomocou:
 
 ```powershell
-npm run test:1:build
+pnpm run test:1:build
 ```
 
 - Poznámka: Test harness vyžaduje Algorand sandbox alebo nakonfigurované testovacie prostredie (KMD/localnet dispenser účet). V mojom prostredí test run zlyhal, keď miestny KMD dispenser nebol dostupný; to je problém nastavenia prostredia, nie chyba kontraktu.
@@ -131,7 +131,7 @@ npm run test:1:build
 
 ```powershell
 # plná build + cielený test
-npm run test:1:build
+pnpm run test:1:build
 ```
 
 3. Pred opravou test swapu s nulovým poplatkom `Extreme-No-Fees - ASASR EURUSD - 0.9 - 1.1, LP fee 0, Biatec fee 0%` produkoval zlyhanie tvrdenia: `Liquidity must increase after swap`. Po tejto oprave uložená likvidita zostáva monotónna a test by mal prejsť, keď je prostredie dostupné.
@@ -150,7 +150,7 @@ npm run test:1:build
 
 ## Navrhované následné kroky {#-suggested-follow-ups}
 
-- Spustiť plnú Jest sadu v prostredí s Algorand sandbox/KMD správne nakonfigurovaným: `npm run test`.
+- Spustiť plnú Jest sadu v prostredí s Algorand sandbox/KMD správne nakonfigurovaným: `pnpm run test`.
 - Pridať vyhradený test, ktorý simuluje veľa swapnutých malých množstiev so zmesou desatinných miest aktív na cvičenie hraníc zaokrúhľovania.
 - Zvážiť následnú zmenu na vytvorenie povolenia dynamického na cestu, ak rozpočet gas/opcode umožňuje.
 

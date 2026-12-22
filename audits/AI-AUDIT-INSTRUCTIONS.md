@@ -65,7 +65,7 @@ Example:
 Run the following command to generate the bytecode hashes:
 
 ```bash
-npm run compute-bytecode-hashes
+pnpm run compute-bytecode-hashes
 ```
 
 Record the output in the "Contract Bytecode Hashes" section of the audit template. These hashes fingerprint the artifacts; they do not prove that the source, compiled program, and deployed application are equivalent. Compute them after the fresh build and disclose the installed compiler version, dependency-range mismatches, and any fallback hash command.
@@ -87,7 +87,7 @@ Then build and run the entire suite:
 
 ```bash
 # Builds the contracts (compile + generate client) and runs every test
-npm run test
+pnpm run test
 ```
 
 Record in the audit report:
@@ -226,13 +226,13 @@ Analyze test files in `__test__/`:
 
 ```bash
 # Full build + all tests (authoritative — run this and report the result)
-npm run test
+pnpm run test
 
 # Fast iteration once contracts are already built
-npm run test:nobuild
+pnpm run test:nobuild
 
 # Check test coverage
-npm run test -- --coverage
+pnpm run test --coverage
 ```
 
 **Key Testing Areas**:
@@ -694,7 +694,7 @@ Before submitting the audit:
 - [ ] All template sections completed
 - [ ] AI model version clearly documented
 - [ ] Commit hash verified and included
-- [ ] Full test suite (`npm run test`) executed fresh and its result reported (or inability to run explicitly documented)
+- [ ] Full test suite (`pnpm run test`) executed fresh and its result reported (or inability to run explicitly documented)
 - [ ] All findings have severity classifications
 - [ ] Each finding has a clear recommendation
 - [ ] Test gaps are documented

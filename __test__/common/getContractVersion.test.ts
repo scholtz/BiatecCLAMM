@@ -35,7 +35,7 @@ describe('getContractVersion', () => {
   test('matches the version currently embedded in the built BiatecClammPool artifact', () => {
     const approvalTealPath = path.join(__dirname, '../../contracts/artifacts/BiatecClammPool.approval.teal');
     if (!fs.existsSync(approvalTealPath)) {
-      // artifact only exists after `npm run build` / `npm run compile-contract`
+      // artifact only exists after `pnpm run build` / `pnpm run compile-contract`
       return;
     }
     expect(getContractVersion(approvalTealPath)).toMatch(/^BIATEC-CLAMM-\d{2}-\d{2}-\d{2}$/);

@@ -119,7 +119,7 @@ W `contracts/BiatecClammPool.algo.ts` wprowadziłem funkcje pomocnicze i małe z
 - Repozytorium dostarcza testy Jest weryfikujące logikę AMM oraz przypadek brzegowy z zerową opłatą. Uruchomienie docelowego testu wykonuje się poleceniem:
 
 ```powershell
-npm run test:1:build
+pnpm run test:1:build
 ```
 
 - Uwaga: zestaw testowy wymaga działającego i skonfigurowanego środowiska Algorand sandbox (konta dyspensera KMD/localnet). W moim środowisku uruchomienie testu nie powiodło się, gdy lokalny dyspenser KMD nie był dostępny; był to problem konfiguracji środowiska, a nie błąd kontraktu.
@@ -131,7 +131,7 @@ npm run test:1:build
 
 ```powershell
 # pełne budowanie + docelowy test
-npm run test:1:build
+pnpm run test:1:build
 ```
 
 3. Przed poprawką test swapu z zerową opłatą `Extreme-No-Fees - ASASR EURUSD - 0.9 - 1.1, LP fee 0, Biatec fee 0%` kończył się błędem asercji: `Liquidity must increase after swap`. Po tej poprawce przechowywana płynność pozostaje monotoniczna i test przechodzi pomyślnie, gdy środowisko jest dostępne.
@@ -150,7 +150,7 @@ npm run test:1:build
 
 ## Sugerowane następne kroki {#-suggested-follow-ups}
 
-- Uruchomić pełny zestaw testów Jest w środowisku z poprawnie skonfigurowanym Algorand sandbox/KMD: `npm run test`.
+- Uruchomić pełny zestaw testów Jest w środowisku z poprawnie skonfigurowanym Algorand sandbox/KMD: `pnpm run test`.
 - Dodać dedykowany test symulujący wiele swapów małych kwot przy różnych liczbach miejsc dziesiętnych aktywów w celu przetestowania granic zaokrąglania.
 - Rozważyć uzależnienie tolerancji dynamicznie od ścieżki wykonania, jeśli pozwala na to budżet opłat/opcode.
 

@@ -121,6 +121,8 @@ module.exports = {
     {
       files: ['src/createArc3Files*.ts'],
       rules: {
+        // Operator scripts, not part of the published bundle, so they may use devDependencies
+        'import/no-extraneous-dependencies': 'off',
         camelcase: 'off',
         '@typescript-eslint/no-explicit-any': 'off',
         eqeqeq: 'off',

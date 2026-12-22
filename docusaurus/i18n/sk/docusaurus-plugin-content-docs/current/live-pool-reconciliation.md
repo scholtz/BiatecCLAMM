@@ -38,8 +38,8 @@ Metóda je idempotentná: na konzistentnom poole vráti `0` a nič nezmení.
 
 ## Kroky {#-steps}
 
-1. **Vydajte kontrakt.** Zlúčte (merge) túto zmenu, spustite `npm test` (všetky testovacie sady musia prejsť, vrátane `__test__/pool/mainnet-replay-3720188642.test.ts`), zvýšte verziu balíka a publikujte npm balík (`npm run build-package && npm run publish-package`), aby integrátori dostali pregenerovaného klienta s `reconcileLiquidity`.
-2. **Nahrajte nový bajtkód poolu do pool providera** (`upgrade-clamm-template.sh`), aby novo vytvorené pooly začínali s verziou `01-06-05`. Prepočítajte hashe bajtkódu (`npm run compute-bytecode-hashes`) a aktualizujte index auditov.
+1. **Vydajte kontrakt.** Zlúčte (merge) túto zmenu, spustite `pnpm test` (všetky testovacie sady musia prejsť, vrátane `__test__/pool/mainnet-replay-3720188642.test.ts`), zvýšte verziu balíka a publikujte npm balík (`pnpm run build-package && pnpm run publish-package`), aby integrátori dostali pregenerovaného klienta s `reconcileLiquidity`.
+2. **Nahrajte nový bajtkód poolu do pool providera** (`upgrade-clamm-template.sh`), aby novo vytvorené pooly začínali s verziou `01-06-05`. Prepočítajte hashe bajtkódu (`pnpm run compute-bytecode-hashes`) a aktualizujte index auditov.
 3. **Pozastavte službu** (globálny stav `BiatecConfigProvider` `s = 1`) počas trvania krokov 4–6. Zabráni sa tým vkladom a výberom medzi aktualizáciou a rekonciliáciou, ktoré by zmenili to, kto dostane pripísanú likviditu. Swapy sú takisto pozastavené; vopred oznámte servisné okno.
 4. **Aktualizujte každý existujúci pool** na verziu `01-06-05` pomocou `upgrade-clamm-pools.sh` (`src/bin/upgrade-all-pools.ts`, podpísaného multisigom `addressUdpater`). Overte pomocou prieskumného skriptu, že každý pool hlási `scver = BIATEC-CLAMM-01-06-05`.
 5. **Zosúlaďte každý pool.** Znova spustite prieskum a zavolajte `reconcileLiquidity` z účtu `addressExecutiveFee` na každom poole s `unowned > 0` (zavolanie na všetkých pooloch je bezpečné). S vygenerovaným klientom:

@@ -5,8 +5,8 @@ The `biatec-concentrated-liquidity-amm` package is published to npm via the
 workflow. It runs the same two steps you'd run locally:
 
 ```
-npm run build-package
-npm run publish-package
+pnpm run build-package
+pnpm run publish-package
 ```
 
 ## Triggers
@@ -18,7 +18,7 @@ new release.
 ## One-time setup: NPM_TOKEN secret
 
 The workflow authenticates to npm using a repository secret named `NPM_TOKEN`. Without it,
-`npm run publish-package` (i.e. `npm publish`) will fail with a 401/403 error.
+`pnpm run publish-package` (i.e. `pnpm publish`) will fail with a 401/403 error.
 
 ### 1. Create an npm access token
 
