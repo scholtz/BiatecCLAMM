@@ -114,6 +114,10 @@ function calculateMinimumReceive(expectedOutput: bigint, slippageBps: bigint): b
 }
 ```
 
+### Betétek és a pool ára {#-deposits-and-the-pool-price}
+
+A szerződés nem veti össze a pool árát a piaccal; a poolokat arbitrázs kereskedők és DEX aggregátorok tartják egyensúlyban. A betéteket független piaci árból számítsa, ne csak a pool árából, különösen ha a pool majdnem üres. Az `addLiquidity` metódusnak nincs árkorlátja. Lásd: [A pool ára és a piaci ár](./pool-price-balancing).
+
 ## CLAMM használata árfolyam oracle-ként {#-using-clamm-as-price-oracle}
 
 ### Biztonságos ár lekérdezési minta {#-safe-price-retrieval-pattern}

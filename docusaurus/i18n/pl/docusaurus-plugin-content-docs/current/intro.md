@@ -67,6 +67,7 @@ Biatec CLAMM rewolucjonizuje funkcjonalność zdecentralizowanej giełdy (DEX) p
 - **[Ochrona opłat płynności](./liquidity-fee-protection)**: Zaawansowane zarządzanie opłatami
 - **[Agregacja opłat wielu podmiotów i dowód uczciwości](./multi-party-fee-aggregation)**: Dowód matematyczny i weryfikacja testowa potwierdzające uczciwe zachowanie opłat przy agregacji płynności wielu użytkowników w różnym czasie
 - **[Zaokrąglanie płynności](./liquidity-rounding)**: Szczegóły matematyczne precyzji
+- **[Cena w puli a cena rynkowa](./pool-price-balancing)**: Kto równoważy pule i jak wpłacać do puli ze złą ceną
 - **[Audyty bezpieczeństwa](https://github.com/scholtz/BiatecCLAMM/tree/main/audits)**: Niezależne oceny bezpieczeństwa
 
 ## 🔒 Bezpieczeństwo i zgodność {#--bezpieczenstwo-i-zgodnosc}

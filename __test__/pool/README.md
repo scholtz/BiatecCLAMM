@@ -60,6 +60,11 @@ This directory contains the organized test suite for the BiatecCLAMM pool functi
   - Rounding remainders of deposits and withdrawals never stay without an owner, and every LP holder can always redeem everything
   - LP tokens sent to the pool without a redemption keep their share of the fees
 
+- **pool-price-balancing.test.ts** (6 tests)
+  - The cases described in `docusaurus/docs/pool-price-balancing.md`: a minimal position at a wrong price does not block
+    deposits, deposits in the ratio of a wrong pool price lose value to arbitrage, arbitrage balances a pool, and deposits
+    stay possible when one LP micro-unit became more valuable by fees
+
 ### Audit 2026-09-07 acceptance tests
 
 Derived from the "Missing Test Scenarios" table of `audits/2026-09-07-audit-report-ai-github-copilot.md`. The
@@ -76,6 +81,8 @@ fixed behaviour.
 - **../audit-2026-09-07-l03-optin-sender.test.ts** (2 tests, 1 `failing`) - SDK unit test of the LP opt-in decision in `clammAddLiquiditySender`; the `test.failing` case pins the still open L-03 defect and must be switched to `test` once fixed
 
 ### Supporting Files
+
+- **pool-connection.ts** - pool with a funded user account and shortcuts for deposits, withdrawals and swaps
 
 - **shared-setup.ts**
   - Common imports and exports

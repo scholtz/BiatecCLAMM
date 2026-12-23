@@ -67,6 +67,7 @@ Biatec CLAMM revolucionizuje funkcionalitu decentralizovanej burzy (DEX) impleme
 - **[Ochrana likviditných poplatkov](./liquidity-fee-protection)**: Pokročilá správa poplatkov
 - **[Agregácia poplatkov viacerých strán a dôkaz spravodlivosti](./multi-party-fee-aggregation)**: Matematický dôkaz a testovacie overenie, že agregácia likvidity viacerých používateľov v rôznych časoch spravodlivo zachováva všetky poplatky
 - **[Likviditné zaokrúhľovanie](./liquidity-rounding)**: Matematické detaily presnosti
+- **[Cena v poole a trhová cena](./pool-price-balancing)**: Kto vyvažuje pooly a ako vkladať do poolu so zlou cenou
 - **[Bezpečnostné audity](https://github.com/scholtz/BiatecCLAMM/tree/main/audits)**: Nezávislé bezpečnostné hodnotenia
 
 ## 🔒 Bezpečnosť a compliance {#--bezpecnost-a-compliance}

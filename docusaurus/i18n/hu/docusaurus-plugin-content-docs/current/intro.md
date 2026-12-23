@@ -67,6 +67,7 @@ A Biatec CLAMM a koncentrált likviditás bevezetésével forradalmasítja a dec
 - **[Díjvédelem](./liquidity-fee-protection)**: Fejlett díjkezelés.
 - **[Több szereplős díjaggregáció és méltányossági bizonyítás](./multi-party-fee-aggregation)**: Matematikai bizonyítás és tesztellenőrzés arról, hogy az eltérő időpontokban történő több szereplős likviditás-aggregáció minden díjat méltányosan megőriz.
 - **[Likviditás kerekítése](./liquidity-rounding)**: Matematikai pontossági részletek.
+- **[A pool ára és a piaci ár](./pool-price-balancing)**: Ki egyensúlyozza a poolokat, és hogyan helyezhető el betét rossz árú poolban.
 - **[Biztonsági auditok](https://github.com/scholtz/BiatecCLAMM/tree/main/audits)**: Független biztonsági értékelések.
 
 ## 🔒 Biztonság és megfelelés {#--security--compliance}
