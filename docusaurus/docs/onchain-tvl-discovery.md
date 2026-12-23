@@ -299,6 +299,13 @@ function trailing1DayVwap(info: AppPoolInfo, nowSeconds: bigint): bigint {
 }
 ```
 
+**Counters have a maximum.** Volumes and fees are `uint64` with 9 decimals, so a counter holds at most
+`18446744073709551615`, about 18.4 billion units. Since `BIATEC-PP-01-05-05` a counter that reaches this
+value stays there until the next period, and swaps continue. Treat the maximum as "at least this much". The
+VWAP is still updated, but its weight no longer grows. Anybody can inflate the volume by trading with
+themselves, so do not use it for financial decisions. The `tradeEvent` log has the amounts of every trade.
+Provider versions before `BIATEC-PP-01-05-05` rejected swaps of the pair when a counter was full.
+
 This weights each bucket's VWAP by how much of the trailing 24h window it actually contributes
 — shortly after a day boundary, `Prev` dominates the blend (as it should, since almost all of
 the trailing 24h is still yesterday's bucket); after a full day inside `Now`, `Prev`'s

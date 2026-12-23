@@ -2,7 +2,7 @@ import { Contract } from '@algorandfoundation/tealscript';
 import { BiatecClammPool } from './BiatecClammPool.algo';
 
 // eslint-disable-next-line no-unused-vars
-const version = 'BIATEC-PP-01-05-04';
+const version = 'BIATEC-PP-01-05-05';
 const SCALE = 1_000_000_000;
 
 type AppPoolInfo = {
@@ -280,13 +280,13 @@ export class BiatecPoolProvider extends Contract {
 
   /**
    * addressUdpater from global biatec configuration is allowed to update application
+   *
+   * It works also while the services are paused, so that a fault which made the pause necessary can be repaired.
    */
   updateApplication(appBiatecConfigProvider: AppID, newVersion: bytes): void {
     assert(appBiatecConfigProvider === this.appBiatecConfigProvider.value, 'Configuration app does not match');
     const addressUdpater = appBiatecConfigProvider.globalState('u') as Address;
     assert(this.txn.sender === addressUdpater, 'Only addressUdpater setup in the config can update application');
-    const paused = appBiatecConfigProvider.globalState('s') as uint64;
-    assert(paused === 0, 'ERR_PAUSED'); // services are paused at the moment
     log(version);
     log(newVersion);
     this.version.value = newVersion;
@@ -620,6 +620,17 @@ export class BiatecPoolProvider extends Contract {
     }
   }
 
+  /**
+   * Adds the amount to a statistics counter. The counter stays at the maximum of uint64 instead of overflowing.
+   *
+   * The pools call registerTrade within the swap, so an overflow here would reject the swap. The aggregated statistics are
+   * shared by all pools of the asset pair, so it would reject the swaps of every one of them until the period ends.
+   */
+  private addCapped(counter: uint64, amount: uint64): uint64 {
+    // ~counter is the free space of the counter, ~0 is the maximum of uint64
+    return amount > ~counter ? ~0 : counter + amount;
+  }
+
   private updatePriceBoxInfo(
     appPoolId: AppID,
     assetA: AssetID,
@@ -639,8 +650,9 @@ export class BiatecPoolProvider extends Contract {
     const netAmountA = amountA - feeAmountA;
     const netAmountB = amountB - feeAmountB;
 
-    const price = (priceFrom + priceTo) / <uint64>2;
-    const priceUint256 = price as uint256;
+    // the sum of two prices can exceed uint64
+    const priceUint256 = ((priceFrom as uint256) + (priceTo as uint256)) / <uint256>2;
+    const price = priceUint256 as uint64;
     const amountBUint256 = netAmountB as uint256;
     info.latestPrice = price;
     const period1IterFromNowObj = info.period1NowTime / this.period1.value;
@@ -666,13 +678,13 @@ export class BiatecPoolProvider extends Contract {
       }
     }
     // update current object
-    info.period1NowFeeA = info.period1NowFeeA + feeAmountA;
-    info.period1NowFeeB = info.period1NowFeeB + feeAmountB;
+    info.period1NowFeeA = this.addCapped(info.period1NowFeeA, feeAmountA);
+    info.period1NowFeeB = this.addCapped(info.period1NowFeeB, feeAmountB);
     const period1NowVolumeBUint256 = info.period1NowVolumeB as uint256;
     const period1NowVWAPUint256 = info.period1NowVWAP as uint256;
     info.period1NowVWAP = ((period1NowVolumeBUint256 * period1NowVWAPUint256 + amountBUint256 * priceUint256) / (period1NowVolumeBUint256 + amountBUint256)) as uint64;
-    info.period1NowVolumeA = info.period1NowVolumeA + netAmountA;
-    info.period1NowVolumeB = info.period1NowVolumeB + netAmountB;
+    info.period1NowVolumeA = this.addCapped(info.period1NowVolumeA, netAmountA);
+    info.period1NowVolumeB = this.addCapped(info.period1NowVolumeB, netAmountB);
 
     // 2
     const period2IterFromNowObj = info.period2NowTime / this.period2.value;
@@ -698,13 +710,13 @@ export class BiatecPoolProvider extends Contract {
       }
     }
     // update current object
-    info.period2NowFeeA = info.period2NowFeeA + feeAmountA;
-    info.period2NowFeeB = info.period2NowFeeB + feeAmountB;
+    info.period2NowFeeA = this.addCapped(info.period2NowFeeA, feeAmountA);
+    info.period2NowFeeB = this.addCapped(info.period2NowFeeB, feeAmountB);
     const period2NowVolumeBUint256 = info.period2NowVolumeB as uint256;
     const period2NowVWAPUint256 = info.period2NowVWAP as uint256;
     info.period2NowVWAP = ((period2NowVolumeBUint256 * period2NowVWAPUint256 + amountBUint256 * priceUint256) / (period2NowVolumeBUint256 + amountBUint256)) as uint64;
-    info.period2NowVolumeA = info.period2NowVolumeA + netAmountA;
-    info.period2NowVolumeB = info.period2NowVolumeB + netAmountB;
+    info.period2NowVolumeA = this.addCapped(info.period2NowVolumeA, netAmountA);
+    info.period2NowVolumeB = this.addCapped(info.period2NowVolumeB, netAmountB);
 
     // 3
     const period3IterFromNowObj = info.period3NowTime / this.period3.value;
@@ -730,13 +742,13 @@ export class BiatecPoolProvider extends Contract {
       }
     }
     // update current object
-    info.period3NowFeeA = info.period3NowFeeA + feeAmountA;
-    info.period3NowFeeB = info.period3NowFeeB + feeAmountB;
+    info.period3NowFeeA = this.addCapped(info.period3NowFeeA, feeAmountA);
+    info.period3NowFeeB = this.addCapped(info.period3NowFeeB, feeAmountB);
     const period3NowVolumeBUint256 = info.period3NowVolumeB as uint256;
     const period3NowVWAPUint256 = info.period3NowVWAP as uint256;
     info.period3NowVWAP = ((period3NowVolumeBUint256 * period3NowVWAPUint256 + amountBUint256 * priceUint256) / (period3NowVolumeBUint256 + amountBUint256)) as uint64;
-    info.period3NowVolumeA = info.period3NowVolumeA + netAmountA;
-    info.period3NowVolumeB = info.period3NowVolumeB + netAmountB;
+    info.period3NowVolumeA = this.addCapped(info.period3NowVolumeA, netAmountA);
+    info.period3NowVolumeB = this.addCapped(info.period3NowVolumeB, netAmountB);
     // 4
     const period4IterFromNowObj = info.period4NowTime / this.period4.value;
     const period4IterFromCurrTime = globals.latestTimestamp / this.period4.value;
@@ -761,13 +773,13 @@ export class BiatecPoolProvider extends Contract {
       }
     }
     // update current object
-    info.period4NowFeeA = info.period4NowFeeA + feeAmountA;
-    info.period4NowFeeB = info.period4NowFeeB + feeAmountB;
+    info.period4NowFeeA = this.addCapped(info.period4NowFeeA, feeAmountA);
+    info.period4NowFeeB = this.addCapped(info.period4NowFeeB, feeAmountB);
     const period4NowVolumeBUint256 = info.period4NowVolumeB as uint256;
     const period4NowVWAPUint256 = info.period4NowVWAP as uint256;
     info.period4NowVWAP = ((period4NowVolumeBUint256 * period4NowVWAPUint256 + amountBUint256 * priceUint256) / (period4NowVolumeBUint256 + amountBUint256)) as uint64;
-    info.period4NowVolumeA = info.period4NowVolumeA + netAmountA;
-    info.period4NowVolumeB = info.period4NowVolumeB + netAmountB;
+    info.period4NowVolumeA = this.addCapped(info.period4NowVolumeA, netAmountA);
+    info.period4NowVolumeB = this.addCapped(info.period4NowVolumeB, netAmountB);
     // 5
     // const period5IterFromNowObj = info.period5NowTime / this.period5.value;
     // const period5IterFromCurrTime = globals.latestTimestamp / this.period5.value;
@@ -845,8 +857,9 @@ export class BiatecPoolProvider extends Contract {
     const netAmountA = amountA - feeAmountA;
     const netAmountB = amountB - feeAmountB;
 
-    const price = (priceFrom + priceTo) / <uint64>2;
-    const priceUint256 = price as uint256;
+    // the sum of two prices can exceed uint64
+    const priceUint256 = ((priceFrom as uint256) + (priceTo as uint256)) / <uint256>2;
+    const price = priceUint256 as uint64;
     const amountBUint256 = netAmountB as uint256;
     info.latestPrice = price;
     const period1IterFromNowObj = info.period1NowTime / this.period1.value;
@@ -872,13 +885,13 @@ export class BiatecPoolProvider extends Contract {
       }
     }
     // update current object
-    info.period1NowFeeA = info.period1NowFeeA + feeAmountA;
-    info.period1NowFeeB = info.period1NowFeeB + feeAmountB;
+    info.period1NowFeeA = this.addCapped(info.period1NowFeeA, feeAmountA);
+    info.period1NowFeeB = this.addCapped(info.period1NowFeeB, feeAmountB);
     const period1NowVolumeBUint256 = info.period1NowVolumeB as uint256;
     const period1NowVWAPUint256 = info.period1NowVWAP as uint256;
     info.period1NowVWAP = ((period1NowVolumeBUint256 * period1NowVWAPUint256 + amountBUint256 * priceUint256) / (period1NowVolumeBUint256 + amountBUint256)) as uint64;
-    info.period1NowVolumeA = info.period1NowVolumeA + netAmountA;
-    info.period1NowVolumeB = info.period1NowVolumeB + netAmountB;
+    info.period1NowVolumeA = this.addCapped(info.period1NowVolumeA, netAmountA);
+    info.period1NowVolumeB = this.addCapped(info.period1NowVolumeB, netAmountB);
 
     // 2
     const period2IterFromNowObj = info.period2NowTime / this.period2.value;
@@ -904,13 +917,13 @@ export class BiatecPoolProvider extends Contract {
       }
     }
     // update current object
-    info.period2NowFeeA = info.period2NowFeeA + feeAmountA;
-    info.period2NowFeeB = info.period2NowFeeB + feeAmountB;
+    info.period2NowFeeA = this.addCapped(info.period2NowFeeA, feeAmountA);
+    info.period2NowFeeB = this.addCapped(info.period2NowFeeB, feeAmountB);
     const period2NowVolumeBUint256 = info.period2NowVolumeB as uint256;
     const period2NowVWAPUint256 = info.period2NowVWAP as uint256;
     info.period2NowVWAP = ((period2NowVolumeBUint256 * period2NowVWAPUint256 + amountBUint256 * priceUint256) / (period2NowVolumeBUint256 + amountBUint256)) as uint64;
-    info.period2NowVolumeA = info.period2NowVolumeA + netAmountA;
-    info.period2NowVolumeB = info.period2NowVolumeB + netAmountB;
+    info.period2NowVolumeA = this.addCapped(info.period2NowVolumeA, netAmountA);
+    info.period2NowVolumeB = this.addCapped(info.period2NowVolumeB, netAmountB);
 
     // 3
     const period3IterFromNowObj = info.period3NowTime / this.period3.value;
@@ -936,13 +949,13 @@ export class BiatecPoolProvider extends Contract {
       }
     }
     // update current object
-    info.period3NowFeeA = info.period3NowFeeA + feeAmountA;
-    info.period3NowFeeB = info.period3NowFeeB + feeAmountB;
+    info.period3NowFeeA = this.addCapped(info.period3NowFeeA, feeAmountA);
+    info.period3NowFeeB = this.addCapped(info.period3NowFeeB, feeAmountB);
     const period3NowVolumeBUint256 = info.period3NowVolumeB as uint256;
     const period3NowVWAPUint256 = info.period3NowVWAP as uint256;
     info.period3NowVWAP = ((period3NowVolumeBUint256 * period3NowVWAPUint256 + amountBUint256 * priceUint256) / (period3NowVolumeBUint256 + amountBUint256)) as uint64;
-    info.period3NowVolumeA = info.period3NowVolumeA + netAmountA;
-    info.period3NowVolumeB = info.period3NowVolumeB + netAmountB;
+    info.period3NowVolumeA = this.addCapped(info.period3NowVolumeA, netAmountA);
+    info.period3NowVolumeB = this.addCapped(info.period3NowVolumeB, netAmountB);
     // 4
     const period4IterFromNowObj = info.period4NowTime / this.period4.value;
     const period4IterFromCurrTime = globals.latestTimestamp / this.period4.value;
@@ -967,13 +980,13 @@ export class BiatecPoolProvider extends Contract {
       }
     }
     // update current object
-    info.period4NowFeeA = info.period4NowFeeA + feeAmountA;
-    info.period4NowFeeB = info.period4NowFeeB + feeAmountB;
+    info.period4NowFeeA = this.addCapped(info.period4NowFeeA, feeAmountA);
+    info.period4NowFeeB = this.addCapped(info.period4NowFeeB, feeAmountB);
     const period4NowVolumeBUint256 = info.period4NowVolumeB as uint256;
     const period4NowVWAPUint256 = info.period4NowVWAP as uint256;
     info.period4NowVWAP = ((period4NowVolumeBUint256 * period4NowVWAPUint256 + amountBUint256 * priceUint256) / (period4NowVolumeBUint256 + amountBUint256)) as uint64;
-    info.period4NowVolumeA = info.period4NowVolumeA + netAmountA;
-    info.period4NowVolumeB = info.period4NowVolumeB + netAmountB;
+    info.period4NowVolumeA = this.addCapped(info.period4NowVolumeA, netAmountA);
+    info.period4NowVolumeB = this.addCapped(info.period4NowVolumeB, netAmountB);
     // 5
     // const period5IterFromNowObj = info.period5NowTime / this.period5.value;
     // const period5IterFromCurrTime = globals.latestTimestamp / this.period5.value;

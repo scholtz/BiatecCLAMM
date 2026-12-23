@@ -80,6 +80,8 @@ Updates an existing instance of the BiatecPoolProvider smart contract using the 
 
 addressUdpater from global biatec configuration is allowed to update application
 
+It works also while the services are paused, so that a fault which made the pause necessary can be repaired.
+
 ###### Parameters
 
 ###### params

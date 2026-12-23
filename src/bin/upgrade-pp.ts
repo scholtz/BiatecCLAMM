@@ -1,4 +1,5 @@
 /* eslint-disable no-console */
+import path from 'path';
 import algosdk, { assignGroupID, makePaymentTxnWithSuggestedParamsFromObject, Transaction } from 'algosdk';
 import { TransactionSignerAccount } from '@algorandfoundation/algokit-utils/types/account';
 import { AlgorandClient } from '@algorandfoundation/algokit-utils';
@@ -7,6 +8,11 @@ import { BiatecIdentityProviderClient, BiatecIdentityProviderFactory } from '../
 import { BiatecPoolProviderClient, BiatecPoolProviderFactory } from '../../contracts/clients/BiatecPoolProviderClient';
 import { BiatecClammPoolFactory } from '../../contracts/clients/BiatecClammPoolClient';
 import { BiatecClammPoolClient } from '../../dist';
+import getContractVersion from '../common/getContractVersion';
+import { getOnChainApprovalSha256, loadApprovalFromArc56, verifyDeployedApproval } from '../common/verifyApprovalProgram';
+
+// Read from the freshly built contract, so the version on chain always matches the deployed bytecode.
+const poolProviderVersion = getContractVersion(path.join(__dirname, '../../contracts/artifacts/BiatecPoolProvider.approval.teal'));
 
 const biatecFee = BigInt(200_000_000);
 
@@ -119,9 +125,15 @@ const app = async () => {
     throw new Error('Please set appBiatecConfigProvider env variables');
   }
   if (!appBiatecPoolProvider) {
-    throw new Error('Please set appBiatecClammPool env variables');
+    throw new Error('Please set appBiatecPoolProvider env variables');
   }
-  console.log('upgrading single pool');
+  const expectedApproval = loadApprovalFromArc56(path.join(__dirname, '../../contracts/artifacts/BiatecPoolProvider.arc56.json'));
+  console.log('Approval program to be deployed sha256:', expectedApproval.sha256);
+  if ((await getOnChainApprovalSha256(algorand.client.algod, appBiatecPoolProvider)) === expectedApproval.sha256) {
+    console.log(`pool provider ${appBiatecPoolProvider} already runs this approval program, nothing to upgrade`);
+    return;
+  }
+  console.log(`upgrading pool provider ${appBiatecPoolProvider} to ${poolProviderVersion}`);
 
   const pool = new BiatecPoolProviderClient({
     appId: appBiatecPoolProvider,
@@ -133,9 +145,11 @@ const app = async () => {
   await pool.send.update.updateApplication({
     args: {
       appBiatecConfigProvider,
-      newVersion: Buffer.from('BIATEC-PP-01-05-03', 'ascii'),
+      newVersion: Buffer.from(poolProviderVersion, 'ascii'),
     },
   });
+
+  await verifyDeployedApproval(algorand.client.algod, appBiatecPoolProvider, expectedApproval);
 
   console.log(`${Date()} Deploy DONE`);
 };

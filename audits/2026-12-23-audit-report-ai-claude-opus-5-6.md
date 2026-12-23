@@ -1,6 +1,6 @@
 # Security Audit Report - BiatecCLAMM
 
-> **Status after the audit.** The findings describe commit `c587535`. H-01 is fixed in `BIATEC-CLAMM-01-06-10` ([#21](https://github.com/scholtz/BiatecCLAMM/pull/21)), which also left more free program space (L-08). Deployed pools get the fix when they are upgraded. The other findings are open as of 2026-12-23.
+> **Status after the audit.** The findings describe commit `c587535`. H-01 is fixed in `BIATEC-CLAMM-01-06-10` ([#21](https://github.com/scholtz/BiatecCLAMM/pull/21)), which also left more free program space (L-08). M-01 is fixed in `BIATEC-PP-01-05-05` ([#24](https://github.com/scholtz/BiatecCLAMM/pull/24)), which can also be upgraded while the services are paused (part of L-01). Deployed contracts get the fixes when they are upgraded. The other findings are open as of 2026-12-23.
 
 ## Audit Metadata
 
@@ -182,7 +182,7 @@ The fee accounts received at most 450 base units (0.00000045 LP) of rounding. In
 #### [M-01] Shared per-pair statistics can overflow and stop all swaps of a pair
 
 **Severity**: Medium - swaps can be unavailable for a long time across several pools; withdrawals still work.
-**Status**: Open
+**Status**: Fixed in `BIATEC-PP-01-05-05` ([#23](https://github.com/scholtz/BiatecCLAMM/issues/23), [#24](https://github.com/scholtz/BiatecCLAMM/pull/24)); open at the audited commit. The counters stay at their maximum. A single swap above 18.4 billion units is still rejected, because the pool calculates the reported amount in `uint64`
 **Confidence**: Static (source and TEAL)
 **Component**: BiatecPoolProvider, BiatecClammPool
 **File**: `contracts/BiatecPoolProvider.algo.ts:838-1042` (yearly bucket `:970-976`), `:1058` (`registerTrade`); `contracts/BiatecClammPool.algo.ts:1206-1207`
@@ -291,7 +291,7 @@ The fee accounts received at most 450 base units (0.00000045 LP) of rounding. In
 
 #### [L-01] Pause behaviour is inconsistent, and providers cannot be upgraded while paused
 
-**Status**: Open / policy clarification | **Confidence**: Static
+**Status**: Partly fixed: `BIATEC-PP-01-05-05` can be upgraded while paused ([#24](https://github.com/scholtz/BiatecCLAMM/pull/24)). The identity provider and the other points are open / policy clarification | **Confidence**: Static
 **File**: `BiatecPoolProvider.algo.ts:284-293`, `:309`; `BiatecIdentityProvider.algo.ts:236-245`, `:247`, `:290`; `BiatecClammPool.algo.ts:1344`
 
 **Invariant**: Every mutating method has a defined behaviour during a pause, and a pause must not block the repair.
