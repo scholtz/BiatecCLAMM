@@ -123,6 +123,19 @@ Write audit to folder audits.
 
 File name must contain date, context, ai to identify ai audit, and model name. `{YYYY-MM-DD}-audit-report-ai-{model-name}.md` for example: `2025-10-27-audit-report-ai-claude-4-5.md`
 
+### 6. Publish the report
+
+Every audit report belongs in the `main` branch of the public repository, also when it contains open findings. The published reports are the proof that the contracts are audited periodically. A report which exists only in a local folder is not finished.
+
+- Do not mark the report as confidential and do not leave it out of a commit because findings are open.
+- Write it for the public: explain the violated invariant, the impact and the fix, but leave out step-by-step exploit instructions, secrets, keys, and personal data.
+- Tell the maintainers about Critical and High findings directly when you hand over the report. Only the maintainers can decide to delay the publication of a report, for example until deployed contracts are upgraded.
+- Add the report to the [audit history](./README.md#audit-history), and update the latest audit summary there.
+- When a finding is fixed later, update its **Status** in the report with the contract version and the pull request. Do not change the finding itself.
+- Commit the report together with the updated index. If you are not allowed to commit or push, say clearly in the hand-over that this step is still open.
+
+`SECURITY.md` asks people outside the project to report vulnerabilities privately. That does not apply to audit reports made for the project.
+
 ## Audit Methodology
 
 ### Phase 1: Comprehensive Code Review
@@ -704,6 +717,7 @@ Before submitting the audit:
 - [ ] No placeholder text remains
 - [ ] Report is well-formatted and readable
 - [ ] Executive summary accurately reflects findings
+- [ ] Report is listed in `audits/README.md` and committed for `main` (see [Publish the report](#6-publish-the-report))
 
 ---
 
