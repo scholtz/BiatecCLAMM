@@ -114,6 +114,10 @@ function calculateMinimumReceive(expectedOutput: bigint, slippageBps: bigint): b
 }
 ```
 
+### Vklady a cena poolu {#-deposits-and-the-pool-price}
+
+Kontrakt neporovnáva cenu poolu s trhom; pooly vyvažujú arbitrážni obchodníci a DEX agregátory. Vklady počítajte z nezávislej trhovej ceny, nielen z ceny poolu, najmä keď je pool takmer prázdny. `addLiquidity` nemá cenový limit. Pozri [Cena v poole a trhová cena](./pool-price-balancing).
+
 ## Použitie CLAMM ako cenového orákla {#-pouzitie-clamm-ako-cenoveho-orakla}
 
 ### Bezpečný vzor získavania ceny {#-bezpecny-vzor-ziskavania-ceny}

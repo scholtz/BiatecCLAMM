@@ -114,6 +114,10 @@ function calculateMinimumReceive(expectedOutput: bigint, slippageBps: bigint): b
 }
 ```
 
+### Depozyty a cena puli {#-deposits-and-the-pool-price}
+
+Kontrakt nie porównuje ceny puli z rynkiem; pule równoważą arbitrażyści i agregatory DEX. Obliczaj depozyty z niezależnej ceny rynkowej, a nie tylko z ceny puli, zwłaszcza gdy pula jest prawie pusta. `addLiquidity` nie ma limitu ceny. Zobacz [Cena w puli a cena rynkowa](./pool-price-balancing).
+
 ## Używanie CLAMM jako orakulum cenowego {#-uzywanie-clamm-jako-orakulum-cenowego}
 
 ### Bezpieczny wzorzec pozyskiwania ceny {#-bezpieczny-wzorzec-pozyskiwania-ceny}

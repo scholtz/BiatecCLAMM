@@ -67,6 +67,7 @@ Biatec CLAMM revolutionizes decentralized exchange (DEX) functionality by implem
 - **[Liquidity Fee Protection](./liquidity-fee-protection)**: Advanced fee management
 - **[Multi-Party Fee Aggregation & Fairness Proof](./multi-party-fee-aggregation)**: Mathematical proof and test verification that multi-user liquidity aggregation at different times preserves all fees fairly
 - **[Liquidity Rounding](./liquidity-rounding)**: Mathematical precision details
+- **[Pool Price and Market Price](./pool-price-balancing)**: Who balances the pools, and how to deposit into a pool at a wrong price
 - **[Security Audits](https://github.com/scholtz/BiatecCLAMM/tree/main/audits)**: Independent security assessments
 
 ## 🔒 Security & Compliance {#--security--compliance}
