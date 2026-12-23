@@ -213,7 +213,7 @@ Comprehensive documentation is available in the `docs/` folder:
 - 📖 **Error Troubleshooting**: See [error-codes.md](docs/error-codes.md) for solutions
 - 🔐 **Security Best Practices**: Review [integration-guide.md](docs/integration-guide.md) before deployment
 - 🧪 **Testing**: Examples in `__test__/` folder show proper usage patterns
-- 🛡️ **Audit Reports**: Six AI security audits in `audits/` folder
+- 🛡️ **Audit Reports**: Periodic AI security audits, all published in the `audits/` folder
 
 ## Security Considerations
 

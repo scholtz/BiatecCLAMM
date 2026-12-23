@@ -1,0 +1,3 @@
+# Line endings are LF on every platform. The compiler and the client and docs generators write LF, so with CRLF
+# checkouts git listed regenerated files as changed although their content was the same.
+* text=auto eol=lf

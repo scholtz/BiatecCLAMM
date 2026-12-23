@@ -243,32 +243,50 @@ Before submitting:
 
 1. Review the report thoroughly
 2. Have findings peer-reviewed (for human audits)
-3. Submit via agreed channel (PR, email, etc.)
-4. Be available for follow-up questions
+3. Add the report to the [audit history](#audit-history) and update the latest audit summary
+4. Submit both in one pull request to `main`. Every report is published, also with open findings. Only the maintainers can decide to delay it, for example until deployed contracts are upgraded
+5. Be available for follow-up questions
 
 ## Audit History
 
-| Date       | Type | Auditor           | Commit   | Status   | Report                                         |
-| ---------- | ---- | ----------------- | -------- | -------- | ---------------------------------------------- |
-| 2025-10-27 | AI   | Claude 3.5 Sonnet | 65ea568a | Complete | [Link](./2025-10-27-audit-report-ai-claude.md) |
-|            |      |                   |          |          |                                                |
+The contracts are audited periodically, and every report is published here, also when it contains open findings. The findings describe the audited commit. The status of a finding in an old report may be outdated.
 
-_Update this table as new audits are completed_
+| Date       | Type | Auditor                            | Commit     | Report                                                      |
+| ---------- | ---- | ---------------------------------- | ---------- | ----------------------------------------------------------- |
+| 2026-12-23 | AI   | Claude Opus 5.6                    | `c587535a` | [Report](./2026-12-23-audit-report-ai-claude-opus-5-6.md)   |
+| 2026-12-22 | AI   | Claude Opus 5.6                    | `6ab30408` | [Report](./2026-12-22-audit-report-ai-claude-opus-5-6.md)   |
+| 2026-11-12 | AI   | Claude Fable 5.2                   | `f2fbbd4b` | [Report](./2026-11-12-audit-report-ai-claude-fable-5-2.md)  |
+| 2026-11-02 | AI   | Gemini 4 Argon (GitHub Copilot)    | `9f525507` | [Report](./2026-11-02-audit-report-ai-gemini-4-argon.md)    |
+| 2026-09-26 | AI   | Claude Sonnet 5                    | `0c611095` | [Report](./2026-09-26-audit-report-ai-claude-sonnet-5.md)   |
+| 2026-09-07 | AI   | GPT-6                              | `d84ab2fa` | [Report](./2026-09-07-audit-report-ai-gpt6.md)              |
+| 2026-07-06 | AI   | Claude Fable 5                     | `2a0b2c22` | [Report](./2026-07-06-audit-report-ai-claude-fable-5.md)    |
+| 2026-05-30 | AI   | Claude Opus 4.8                    | `9ee7a221` | [Report](./2026-05-30-audit-report-ai-claude-opus-4-8.md)   |
+| 2026-04-30 | AI   | Claude Sonnet 4.6                  | `fcc97627` | [Report](./2026-04-30-audit-report-ai-claude-sonnet-4-6.md) |
+| 2026-02-13 | AI   | GPT-5.3-Codex (GitHub Copilot)     | `8c022fb4` | [Report](./2026-02-13-audit-report-ai-gpt5-3-codex.md)      |
+| 2026-01-11 | AI   | GPT-5.2 (GitHub Copilot)           | `25320cb6` | [Report](./2026-01-11-audit-report-ai-gpt5-2-copilot.md)    |
+| 2025-12-06 | AI   | GPT-5.1-Codex (GitHub Copilot)     | `3194d4fe` | [Report](./2025-12-06-audit-report-ai-gpt5-1-codex.md)      |
+| 2025-11-19 | AI   | Gemini 3 Pro                       | `ddb55135` | [Report](./2025-11-19-audit-report-ai-gemini-3.md)          |
+| 2025-11-08 | AI   | GPT-5 (GitHub Copilot)             | `dc52d79c` | [Report](./2025-11-08-audit-report-ai-github-copilot.md)    |
+| 2025-11-02 | AI   | Grok Code Fast 1                   | `6b76ed2a` | [Report](./2025-11-02-audit-report-ai-grok-code-fast-1.md)  |
+| 2025-10-29 | AI   | Claude Haiku 4.5 (GitHub Copilot)  | `595a7bdd` | [Report](./2025-10-29-audit-report-ai-github-copilot.md)    |
+| 2025-10-27 | AI   | Grok Code Fast 1                   | `f3a6168f` | [Report](./2025-10-27-audit-report-ai-grok-code-fast-1.md)  |
+| 2025-10-27 | AI   | GPT-5 mini                         | `b13ceec9` | [Report](./2025-10-27-audit-report-ai-gpt5-mini.md)         |
+| 2025-10-27 | AI   | GPT-5-Codex                        | `c6d66f3d` | [Report](./2025-10-27-audit-report-ai-gpt5-codex.md)        |
+| 2025-10-27 | AI   | Gemini 2.5 Pro                     | `a8ebc5b6` | [Report](./2025-10-27-audit-report-ai-gemini-2-5-pro.md)    |
+| 2025-10-27 | AI   | Claude Sonnet 4.5 (GitHub Copilot) | `e29589a8` | [Report](./2025-10-27-audit-report-ai-claude-4-5.md)        |
+| 2025-10-27 | AI   | Claude 3.5 Sonnet                  | `65ea568a` | [Report](./2025-10-27-audit-report-ai-claude-3-5.md)        |
 
-### Latest Audit Summary (2025-10-27)
+_Add every new report to the top of this table, in the same commit as the report_
 
-**Overall Risk**: Medium-High
-**Findings**: 0 Critical, 2 High, 6 Medium, 8 Low, 12 Informational
+### Latest Audit Summary (2026-12-23)
 
-**Key Recommendations**:
+**Overall Risk**: Medium
+**Findings**: 0 Critical, 1 High, 4 Medium, 9 Low, 6 Informational
 
-- Implement multi-signature admin controls (Critical)
-- Formal verification of mathematical operations (Critical)
-- Add timelock for admin functions (High)
-- Expand test coverage for edge cases (High)
-- Strengthen slippage protection (High)
+- The High finding (H-01, swap fees could be avoided with an unbalanced deposit) is fixed in `BIATEC-CLAMM-01-06-10`. Deployed pools get the fix when they are upgraded.
+- The Medium findings are open: statistics that can block swaps (M-01), same-asset pools with a price other than 1 (M-02), no minimum output for deposits and withdrawals (M-03), and the unchecked key registration fee (M-04).
 
-See full report for detailed findings and recommendations.
+See the [full report](./2026-12-23-audit-report-ai-claude-opus-5-6.md) for details and recommendations.
 
 ## Key Focus Areas
 
@@ -347,5 +365,5 @@ Security audits are point-in-time assessments and do not guarantee the absence o
 
 ---
 
-**Last Updated**: 2025-10-27
+**Last Updated**: 2026-12-23
 **Maintained by**: BiatecCLAMM Team
