@@ -42,7 +42,7 @@
     },
     {
       "name": "updateApplication",
-      "desc": "addressUdpater from global biatec configuration is allowed to update application",
+      "desc": "addressUdpater from global biatec configuration is allowed to update application\n\n\nIt works also while the services are paused, so that a fault which made the pause necessary can be repaired.",
       "args": [
         {
           "name": "appBiatecConfigProvider",

@@ -242,6 +242,8 @@ function trailing1DayVwap(info: AppPoolInfo, nowSeconds: bigint): bigint {
 }
 ```
 
+**Liczniki mają wartość maksymalną.** Wolumeny i opłaty to wartości `uint64` z 9 miejscami dziesiętnymi, więc licznik mieści najwyżej `18446744073709551615`, czyli około 18,4 miliarda jednostek. Od wersji `BIATEC-PP-01-05-05` licznik, który osiągnie tę wartość, pozostaje na niej do następnego okresu, a swapy działają dalej. Maksimum należy rozumieć jako „co najmniej tyle”. VWAP jest nadal aktualizowany, ale jego waga już nie rośnie. Każdy może zawyżyć wolumen, handlując sam ze sobą, dlatego nie należy opierać na nim decyzji finansowych. Kwoty każdej transakcji zawiera log `tradeEvent`. Wersje sprzed `BIATEC-PP-01-05-05` odrzucały swapy pary, gdy licznik był pełny.
+
 W ten sposób VWAP każdego kubełka jest ważony tym, jaką część kroczącego 24-godzinnego okna faktycznie reprezentuje — krótko po północy w mieszance dominuje `Prev` (zgodnie z intuicją, bo niemal całe ostatnie 24 godziny należą do wczorajszego kubełka); po upływie pełnej doby wewnątrz `Now` udział `Prev` naturalnie spada do zera. Kontrakt nie udostępnia metody on-chain zwracającej tę uśrednioną wartość — `getPrice()` zwraca jedynie surowy box — dlatego łączenie to należy wykonać off-chain, raz dla każdej pary podczas odczytu.
 
 Odczytanie ceny pary za pomocą samego `algod`:

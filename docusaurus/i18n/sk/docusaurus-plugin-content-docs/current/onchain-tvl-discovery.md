@@ -242,6 +242,8 @@ function trailing1DayVwap(info: AppPoolInfo, nowSeconds: bigint): bigint {
 }
 ```
 
+**Počítadlá majú maximum.** Objemy a poplatky sú hodnoty `uint64` s 9 desatinnými miestami, takže počítadlo pojme najviac `18446744073709551615`, teda približne 18,4 miliardy jednotiek. Od verzie `BIATEC-PP-01-05-05` počítadlo, ktoré túto hodnotu dosiahne, na nej zostane do ďalšieho obdobia a swapy fungujú ďalej. Maximum chápte ako „aspoň toľko“. VWAP sa naďalej aktualizuje, ale jeho váha už nerastie. Objem môže ktokoľvek umelo zvýšiť obchodovaním sám so sebou, preto naň neviažte finančné rozhodnutia. Sumy každého obchodu obsahuje log `tradeEvent`. Verzie pred `BIATEC-PP-01-05-05` odmietali swapy páru, keď bolo počítadlo plné.
+
 Týmto sa VWAP každej priehradky naváži podľa toho, akou časťou prispieva do spätného 24-hodinového okna — krátko po prechode dňa v zmesi dominuje `Prev` (ako aj má, keďže takmer celých posledných 24 hodín je stále včerajšia priehradka); po uplynutí celého dňa vo vnútri `Now` príspevok `Prev` prirodzene klesne na nulu. Neexistuje žiadna on-chain metóda, ktorá by vracala toto skombinované číslo — `getPrice()` vracia iba surový box — takže toto spriemerovanie sa musí vykonať off-chain, raz pre každý pár v čase čítania.
 
 Prečítanie ceny páru iba pomocou `algod`:

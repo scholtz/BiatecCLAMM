@@ -66,6 +66,11 @@ This directory contains the organized test suite for the BiatecCLAMM pool functi
   - No fee for deposits in the ratio of the pool, first deposits, staking pools and pools without a swap fee
   - Reserve of the opcode budget and of the network fee of `addLiquidity`
 
+- **statistics-overflow.test.ts** (4 tests)
+  - Full volume and fee counters of the pool provider stay at the maximum of `uint64`, and all pools of the pair keep swapping
+  - A pair blocked by the overflow in `BIATEC-PP-01-05-04` works again after the upgrade, and the new version can be upgraded during a pause
+  - Exact sums below the maximum, start of a new period, reserve of the opcode budget of a swap
+
 - **pool-price-balancing.test.ts** (6 tests)
   - The cases described in `docusaurus/docs/pool-price-balancing.md`: a minimal position at a wrong price does not block
     deposits, deposits in the ratio of a wrong pool price lose value to arbitrage, arbitrage balances a pool, and deposits

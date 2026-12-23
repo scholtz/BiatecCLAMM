@@ -242,6 +242,8 @@ function trailing1DayVwap(info: AppPoolInfo, nowSeconds: bigint): bigint {
 }
 ```
 
+**A számlálóknak van maximuma.** A volumenek és a díjak 9 tizedesjegyű `uint64` értékek, ezért egy számláló legfeljebb `18446744073709551615` értéket tárolhat, ami körülbelül 18,4 milliárd egység. A `BIATEC-PP-01-05-05` verziótól az ezt elérő számláló a következő időszakig ezen az értéken marad, és a swapok tovább működnek. A maximumot „legalább ennyi” értelemben kezelje. A VWAP továbbra is frissül, de a súlya már nem nő. A volument bárki felfújhatja azzal, hogy saját magával kereskedik, ezért ne alapozzon rá pénzügyi döntést. Az egyes kereskedések összegeit a `tradeEvent` napló tartalmazza. A `BIATEC-PP-01-05-05` előtti verziók a pár swapjait elutasították, ha egy számláló megtelt.
+
 Ez minden vödör VWAP értékét azzal súlyozza, hogy mennyivel járul hozzá a visszatekintő 24 órás ablakhoz — röviddel a naphatár után a `Prev` dominál a keverékben (ahogy kell is, hiszen az elmúlt 24 óra szinte egésze még a tegnapi vödör); egy teljes nap elteltével a `Now`-n belül a `Prev` hozzájárulása természetes módon nullára csökken. Nincs olyan on-chain metódus, amely ezt a kevert értéket adná vissza — a `getPrice()` csak a nyers boxot adja vissza —, ezért ezt a keverést off-chain, olvasási időben kell elvégezni páronként egyszer.
 
 Egy pár árának kiolvasása kizárólag `algod` segítségével:

@@ -284,7 +284,8 @@ _Add every new report to the top of this table, in the same commit as the report
 **Findings**: 0 Critical, 1 High, 4 Medium, 9 Low, 6 Informational
 
 - The High finding (H-01, swap fees could be avoided with an unbalanced deposit) is fixed in `BIATEC-CLAMM-01-06-10`. Deployed pools get the fix when they are upgraded.
-- The Medium findings are open: statistics that can block swaps (M-01), same-asset pools with a price other than 1 (M-02), no minimum output for deposits and withdrawals (M-03), and the unchecked key registration fee (M-04).
+- The Medium finding M-01 (statistics that could block swaps) is fixed in `BIATEC-PP-01-05-05`. The deployed pool provider gets the fix when it is upgraded.
+- The other Medium findings are open: same-asset pools with a price other than 1 (M-02), no minimum output for deposits and withdrawals (M-03), and the unchecked key registration fee (M-04).
 
 See the [full report](./2026-12-23-audit-report-ai-claude-opus-5-6.md) for details and recommendations.
 
