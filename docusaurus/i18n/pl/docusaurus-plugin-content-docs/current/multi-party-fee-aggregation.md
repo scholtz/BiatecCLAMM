@@ -15,6 +15,8 @@ W szczególności niniejszy przewodnik dowodzi, że:
 3. **Brak rozwodnienia obecnych dostawców płynności (LP)**: Dotychczasowi dostawcy płynności zachowują 100% swojego kapitału początkowego oraz 100% wcześniej naliczonych opłat, gdy do puli dołączają nowi dostawcy płynności, a ich naliczone opłaty automatycznie procentują (compoundują) jako aktywna płynność przy kolejnych transakcjach.
 4. **Wypłaty niezależne od kolejności**: Gdy wielu dostawców płynności opuszcza pulę, wypłata dla każdego uczestnika jest niezależna od tego, kto wypłaca jako pierwszy (z dokładnością do $\le 2$ atomowych jednostek aktywa wynikających z całkowitoliczbowego zaokrąglania w dół, które zawsze działa na korzyść puli).
 
+Od wersji `BIATEC-CLAMM-01-06-10` depozyt, który nie jest w proporcji puli, płaci opłatę swapową od swojej niezrównoważonej części. Opłata jest księgowana jak opłata swapowa przed mintowaniem LP, więc $\Delta L$ depozytu w tym dokumencie to płynność po odjęciu opłaty. Zobacz [Opłata od niezrównoważonych depozytów](./unbalanced-deposits).
+
 ---
 
 ## 1. Zmienne księgowe on-chain i niezmiennik zachowania płynności {#-1-on-chain-accounting-variables--conservation-invariant}

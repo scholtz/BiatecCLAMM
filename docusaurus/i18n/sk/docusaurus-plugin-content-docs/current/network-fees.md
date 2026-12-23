@@ -179,6 +179,10 @@ if (biatecFee === 0n) {
 5. **Aktualizácia Likvidity**: Likvidita poolu sa zvýši o sumu poplatku
 6. **Distribúcia Poplatku**: Poplatky sa rozdelia medzi používateľov a Biatec (ak je nakonfigurované)
 
+### Počas Nevyvážených Vkladov
+
+Časť vkladu, ktorá nezodpovedá pomeru poolu, je v skutočnosti swap, preto platí rovnaký LP poplatok s rovnakým používateľským násobiteľom (od verzie `BIATEC-CLAMM-01-06-10`). Poplatok sa rozdelí medzi používateľov a Biatec ako swapový poplatok a zníži počet namintovaných LP tokenov. Vklady v pomere poolu, prvé vklady a staking pooly neplatia nič. Pozri [Poplatok za nevyvážené vklady](./unbalanced-deposits).
+
 ### Účtovanie Poplatkov
 
 Poplatky sa evidujú v stave poolu ako dodatočná likvidita:

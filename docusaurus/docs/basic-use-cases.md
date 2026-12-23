@@ -109,6 +109,7 @@ await clammAddLiquiditySender({
 
 - The sender automatically opts into the LP token if needed.
 - Deposits must respect the pool’s price range. When adding liquidity to a wide range, size both deposits according to the ratios exposed by the off-chain calculators under `contracts/clients/BiatecPoolProviderClient.ts` (`calculateAsset*` queries).
+- Deposits in the ratio of the pool are free of charge. The part of a deposit which is not in this ratio pays the swap fee, so the user gets fewer LP tokens. See `docs/unbalanced-deposits.md`.
 - For detailed rounding expectations, read `docs/liquidity-rounding.md` and `docs/liquidity-fee-protection.md`.
 
 ## Withdrawing Liquidity {#-withdrawing-liquidity}

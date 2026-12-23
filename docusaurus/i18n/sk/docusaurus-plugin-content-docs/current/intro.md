@@ -65,6 +65,7 @@ Biatec CLAMM revolucionizuje funkcionalitu decentralizovanej burzy (DEX) impleme
 - **[GeckoTerminal DEX Adaptér](./geckoterminal-integration)**: Verejné API, ktoré publikuje swapy a zmeny likvidity Biatec DEX do GeckoTerminal / CoinGecko
 - **[Staking Pools](./staking-pools)**: Funkcionalita úročených tokenov
 - **[Ochrana likviditných poplatkov](./liquidity-fee-protection)**: Pokročilá správa poplatkov
+- **[Poplatok za nevyvážené vklady](./unbalanced-deposits)**: Kedy vklad platí swapový poplatok a ako sa vypočíta
 - **[Agregácia poplatkov viacerých strán a dôkaz spravodlivosti](./multi-party-fee-aggregation)**: Matematický dôkaz a testovacie overenie, že agregácia likvidity viacerých používateľov v rôznych časoch spravodlivo zachováva všetky poplatky
 - **[Likviditné zaokrúhľovanie](./liquidity-rounding)**: Matematické detaily presnosti
 - **[Cena v poole a trhová cena](./pool-price-balancing)**: Kto vyvažuje pooly a ako vkladať do poolu so zlou cenou

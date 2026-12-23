@@ -60,6 +60,12 @@ This directory contains the organized test suite for the BiatecCLAMM pool functi
   - Rounding remainders of deposits and withdrawals never stay without an owner, and every LP holder can always redeem everything
   - LP tokens sent to the pool without a redemption keep their share of the fees
 
+- **unbalanced-deposit-fee.test.ts** (12 tests)
+  - The swap fee on the part of a deposit which is not in the ratio of the pool (`docusaurus/docs/unbalanced-deposits.md`):
+    exact amount and split, comparison with a swap, withdrawal before a one-sided deposit, fee multiplier of the identity
+  - No fee for deposits in the ratio of the pool, first deposits, staking pools and pools without a swap fee
+  - Reserve of the opcode budget and of the network fee of `addLiquidity`
+
 - **pool-price-balancing.test.ts** (6 tests)
   - The cases described in `docusaurus/docs/pool-price-balancing.md`: a minimal position at a wrong price does not block
     deposits, deposits in the ratio of a wrong pool price lose value to arbitrage, arbitrage balances a pool, and deposits

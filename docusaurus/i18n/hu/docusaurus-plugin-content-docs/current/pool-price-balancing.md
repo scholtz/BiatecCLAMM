@@ -15,7 +15,7 @@ A díjnál és a hálózati költségeknél kisebb eltérés megmaradhat, mert a
 
 Nem. Azonos eszközökkel, ártartománnyal, díjjal és ellenőrzési osztállyal csak egy pool regisztrálható, ezért fontos ez a kérdés. Valaki létrehozhatja a poolt, benne hagyhat egyetlen LP mikro-egységet (0,000001 LP), és elmozdíthatja az árát, de:
 
-- Az `addLiquidity` az A és a B eszközt **tetszőleges arányban** elfogadja. Nem követeli meg a pool aktuális arányát.
+- Az `addLiquidity` az A és a B eszközt **tetszőleges arányban** elfogadja. Nem követeli meg a pool aktuális arányát. A pool arányától eltérő rész után swap díjat kell fizetni, lásd: [A kiegyensúlyozatlan betétek díja](./unbalanced-deposits).
 - Az ár a betét után az egyenlegekből újraszámolódik, így a pool likviditásánál jóval nagyobb betét határozza meg az árat.
 
 A tesztek egy LP mikro-egységet hagynak a poolban rossz áron, majd a piaci ár arányában helyeznek el betétet. Az első betétet a második előtt kiveszik. Az értékek a B eszköz egységeiben értendők:

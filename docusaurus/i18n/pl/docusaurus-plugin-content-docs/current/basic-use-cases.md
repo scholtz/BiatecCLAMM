@@ -109,6 +109,7 @@ await clammAddLiquiditySender({
 
 - Sender automatycznie optuje do tokenu LP, jeśli jest to konieczne.
 - Wpłaty muszą respektować zakres cenowy puli. Podczas dodawania płynności do szerokiego zakresu, rozmiar obu wpłat zgodnie z proporcjami ujawnionymi przez kalkulatory off-chain w `contracts/clients/BiatecPoolProviderClient.ts` (zapytania `calculateAsset*`).
+- Depozyty w proporcji puli są bezpłatne. Od części depozytu, która nie odpowiada tej proporcji, pobierana jest opłata swapowa, więc użytkownik otrzymuje mniej tokenów LP. Zobacz `docs/unbalanced-deposits.md`.
 - Aby uzyskać szczegółowe oczekiwania dotyczące zaokrąglania, przeczytaj `docs/liquidity-rounding.md` i `docs/liquidity-fee-protection.md`.
 
 ## Wycofanie płynności {#-wycofanie-plynności}

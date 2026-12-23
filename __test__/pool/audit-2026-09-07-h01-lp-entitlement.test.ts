@@ -23,7 +23,7 @@ const flatPool = () =>
   setupPool({
     assetA: 1n,
     biatecFee: 0n,
-    lpFee: BigInt(SCALE / 100),
+    lpFee: 0n, // a swap fee would also be charged on the unbalanced deposits below
     p: BigInt(SCALE),
     p1: BigInt(SCALE),
     p2: BigInt(SCALE),

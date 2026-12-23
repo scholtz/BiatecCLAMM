@@ -15,6 +15,8 @@ Konkrétne táto príručka dokazuje, že:
 3. **Žiadne zriedenie existujúcich LP**: Existujúci poskytovatelia likvidity si zachovávajú 100% svojej istiny a 100% svojich predtým nahromadených poplatkov, keď do poolu vstúpia noví poskytovatelia likvidity, a ich nahromadené poplatky sa automaticky zložene úročia (compoundujú) ako aktívna likvidita pre nasledujúce obchody.
 4. **Výbery nezávislé od poradia**: Keď z poolu vystupuje viacero poskytovateľov likvidity, výplata pre každého účastníka je nezávislá od toho, kto vyberá ako prvý (s presnosťou na $\le 2$ atomické jednotky aktíva z celočíselného zaokrúhľovania nadol, ktoré vždy zaokrúhľuje v prospech zostávajúceho poolu).
 
+Od verzie `BIATEC-CLAMM-01-06-10` platí vklad, ktorý nie je v pomere poolu, swapový poplatok zo svojej nevyváženej časti. Poplatok sa zaúčtuje ako swapový poplatok pred namintovaním LP, takže $\Delta L$ vkladu v tomto dokumente je likvidita po odpočítaní poplatku. Pozri [Poplatok za nevyvážené vklady](./unbalanced-deposits).
+
 ---
 
 ## 1. On-chain účtovné premenné a zákon zachovania likvidity {#-1-on-chain-accounting-variables--conservation-invariant}

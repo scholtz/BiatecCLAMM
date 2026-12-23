@@ -15,7 +15,7 @@ Rozdiel menší než poplatok a sieťové náklady môže zostať, pretože na j
 
 Nie. Pool s rovnakými aktívami, cenovým rozsahom, poplatkom a verifikačnou triedou možno zaregistrovať iba raz, preto je táto otázka dôležitá. Niekto môže pool vytvoriť, nechať v ňom jedinú mikrojednotku LP (0,000001 LP) a posunúť jeho cenu, ale:
 
-- `addLiquidity` prijíma aktívum A a aktívum B v **ľubovoľnom pomere**. Nevyžaduje aktuálny pomer poolu.
+- `addLiquidity` prijíma aktívum A a aktívum B v **ľubovoľnom pomere**. Nevyžaduje aktuálny pomer poolu. Z časti, ktorá nezodpovedá pomeru poolu, sa platí swapový poplatok, pozri [Poplatok za nevyvážené vklady](./unbalanced-deposits).
 - Cena sa po vklade prepočíta zo zostatkov, takže vklad, ktorý je oveľa väčší než likvidita v poole, určí cenu.
 
 Testy nechajú v poole jednu mikrojednotku LP pri zlej cene a potom vkladajú v pomere trhovej ceny. Prvý vklad sa pred druhým vyberie. Hodnoty sú v jednotkách aktíva B:

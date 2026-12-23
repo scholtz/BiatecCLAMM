@@ -109,6 +109,7 @@ await clammAddLiquiditySender({
 
 - A küldő automatikusan belépteti a számlát az LP tokenre, ha szükséges.
 - A letéteknek tiszteletben kell tartaniuk a pool ársávját. Széles sávba történő belépéskor igazítsa a két letétet a `contracts/clients/BiatecPoolProviderClient.ts` fájlban található off-chain kalkulátorok (`calculateAsset*` lekérdezések) által meghatározott arányokhoz.
+- A pool arányában végzett betétek ingyenesek. A betét ettől eltérő része után swap díjat kell fizetni, ezért a felhasználó kevesebb LP tokent kap. Lásd: `docs/unbalanced-deposits.md`.
 - A kerekítési elvárások részletei a `docs/liquidity-rounding.md` és `docs/liquidity-fee-protection.md` dokumentumokban olvashatók.
 
 ## Likviditás visszavonása {#-withdrawing-liquidity}

@@ -15,6 +15,8 @@ Specifically, this guide proves that:
 3. **No Dilution of Incumbent LPs**: Existing liquidity providers retain 100% of their principal and 100% of their previously accrued fees when new liquidity providers join the pool, and their accrued fees automatically compound as active liquidity for subsequent trades.
 4. **Order-Independent Withdrawals**: When multiple liquidity providers exit a pool, the payout to each participant is independent of who withdraws first (up to $\le 2$ atomic asset units of integer division flooring, which always rounds in favor of the remaining pool).
 
+Since `BIATEC-CLAMM-01-06-10` a deposit which is not in the ratio of the pool pays the swap fee on its unbalanced part. The fee is booked like a swap fee before the LP is minted, so $\Delta L$ of a deposit in this document is the liquidity after the fee. See [Fee on unbalanced deposits](./unbalanced-deposits).
+
 ---
 
 ## 1. On-Chain Accounting Variables & Conservation Invariant {#-1-on-chain-accounting-variables--conservation-invariant}

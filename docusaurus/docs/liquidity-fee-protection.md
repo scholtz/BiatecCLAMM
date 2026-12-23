@@ -56,6 +56,7 @@ Mainnet pool `3720188642` (Gold/GoldDAO, range 128-256, LP fee 0.1%, Biatec shar
 - Since the same version each fee is split as if Biatec held an extra 0.0001 LP (`VIRTUAL_LP`): the LP holders get `D / (D + 0.0001)` of the users' part and the rest is added to `LiquidityBiatecFromFees`, where `D` is the LP in circulation when the fee is booked. The mint and redemption formulas do not change, and fees booked earlier are not affected, except that `reconcileLiquidity` applies the split to the share of the fees that belongs to unowned liquidity. LP tokens sent to the pool with a plain transfer instead of `removeLiquidity` still count as `D`: they are lost together with their share of the pool until `reconcileLiquidity` splits both like a fee of the real LP supply. This makes it expensive to raise the value of a single LP micro-unit, and with it the smallest practical deposit, while almost no LP circulates. The effect is negligible in normal pools (0.0001% of the fees with 100 LP) but noticeable in very small ones (about 1% with 0.01 LP). `D` is derived from the rounded pool liquidity, so when only dust is left in a pool with a very narrow price range, the share of Biatec can be higher, up to the whole fee.
 - `reconcileLiquidity` (fee executor only) books liquidity that older pools left without an owner; see [Repairing live pools](./live-pool-reconciliation).
 - `removeLiquidity` and `removeLiquidityAdmin` share one payout routine (`payOutLiquidity`). Since `BIATEC-CLAMM-01-06-09` both read the LP supply, so calls of `removeLiquidityAdmin` must include the LP token in their asset references.
+- **Unbalanced deposits** pay the swap fee on the part which is not in the ratio of the pool (since `BIATEC-CLAMM-01-06-10`). It is booked like a swap fee before the LP is minted, so in the formulas above `delta` is the liquidity after this fee. See [Fee on unbalanced deposits](./unbalanced-deposits).
 
 ## Rounding expectations {#-rounding-expectations}
 
@@ -66,6 +67,6 @@ Mainnet pool `3720188642` (Gold/GoldDAO, range 128-256, LP fee 0.1%, Biatec shar
 ## Operational notes {#-operational-notes}
 
 - Any contract change requires recomputing TEAL artifacts (`pnpm run compile-contract`) and regenerating clients (`pnpm run generate-client` or `pnpm run build`) before publishing packages.
-- Off-chain helpers or simulations that estimate minted LP tokens must use `delta * D / (D + Lu)` to stay in sync with the chain.
+- Off-chain helpers or simulations that estimate minted LP tokens must use `delta * D / (D + Lu)` to stay in sync with the chain. Since `BIATEC-CLAMM-01-06-10` the [fee on unbalanced deposits](./unbalanced-deposits) is subtracted from `delta` first.
 - Pools deployed with `BIATEC-CLAMM-01-06-04` or earlier should be upgraded; liquidity already orphaned in such pools is not recovered automatically by the upgrade.
 - For the complete multi-epoch mathematical proof, concrete numerical walkthroughs, and multi-party test suite coverage (`__test__/pool/multi-party-fee-aggregation.test.ts`), see [Multi-Party Liquidity Aggregation & Fee Fairness Proof](./multi-party-fee-aggregation).

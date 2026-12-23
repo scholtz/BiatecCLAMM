@@ -179,6 +179,10 @@ if (biatecFee === 0n) {
 5. **Aktualizacja Płynności**: Płynność puli wzrasta o kwotę opłaty
 6. **Dystrybucja Opłaty**: Opłaty są dzielone pomiędzy użytkowników a Biatec (jeśli skonfigurowano)
 
+### Podczas Niezrównoważonych Depozytów
+
+Część depozytu, która nie odpowiada proporcji puli, jest w rzeczywistości swapem, dlatego płaci tę samą opłatę LP z tym samym mnożnikiem użytkownika (od wersji `BIATEC-CLAMM-01-06-10`). Opłata jest dzielona pomiędzy użytkowników a Biatec jak opłata swapowa i zmniejsza liczbę mintowanych tokenów LP. Depozyty w proporcji puli, pierwsze depozyty i pule stakingowe nie płacą nic. Zobacz [Opłata od niezrównoważonych depozytów](./unbalanced-deposits).
+
 ### Księgowanie Opłat
 
 Opłaty są śledzone w stanie puli jako dodatkowa płynność:

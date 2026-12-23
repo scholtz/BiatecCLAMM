@@ -179,6 +179,10 @@ if (biatecFee === 0n) {
 5. **Liquidity Update**: Pool liquidity increases by fee amount
 6. **Fee Distribution**: Fees split between users and Biatec (if configured)
 
+### During Unbalanced Deposits
+
+The part of a deposit that is not in the ratio of the pool is in effect a swap, so it pays the same LP fee with the same user multiplier (since `BIATEC-CLAMM-01-06-10`). The fee is split between users and Biatec like a swap fee and lowers the number of minted LP tokens. Deposits in the ratio of the pool, first deposits and staking pools pay nothing. See [Fee on unbalanced deposits](./unbalanced-deposits).
+
 ### Fee Accounting
 
 Fees are tracked in pool state as additional liquidity:

@@ -16,6 +16,7 @@ Primárny súbor: `contracts/BiatecClammPool.algo.ts`
 - **Hodnota poolu sa zvyšuje**: Napriek tomuto zaokrúhľovaniu vaše LP tokeny získavajú hodnotu z obchodných poplatkov
 - **Limit zaokrúhlenia**: Vklad sa odmietne s chybou `LP-LOSS-ERR`, ak by zaokrúhlenie namintovaných LP nadol stálo viac ako 0,1 % vkladu. Vklady, ktoré namintujú aspoň 0,001 LP, vždy prejdú. Limit sa týka zaokrúhľovania namintovaných LP; v takmer prázdnom poole s veľmi úzkym cenovým rozpätím je menej presný už samotný celočíselný výpočet likvidity
 - **Presnosť likvidity**: Od verzie `BIATEC-CLAMM-01-06-09` si odmocnina vo výpočte likvidity zachováva plnú presnosť zostatkov. Staršie verzie najprv zaokrúhlili jej členy, preto mohla byť likvidita poolov a vkladov pod približne 0,001 jednotky aktíva citeľne nižšia
+- **Nevyvážené vklady**: Uvedené hodnoty sa týkajú iba zaokrúhľovania. Vklad, ktorý nie je v pomere poolu, platí z nevyváženej časti aj swapový poplatok (od verzie `BIATEC-CLAMM-01-06-10`), pozri [Poplatok za nevyvážené vklady](./unbalanced-deposits)
 
 ### Prečo sa to deje {#-why-this-happens}
 
