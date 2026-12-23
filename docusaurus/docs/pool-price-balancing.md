@@ -15,7 +15,7 @@ A difference smaller than the fee and the network costs can remain, because nobo
 
 No. A pool with the same assets, price range, fee and verification class can be registered only once, so this matters. Someone can create the pool, leave a single LP micro-unit (0.000001 LP) in it and move its price, but:
 
-- `addLiquidity` accepts asset A and asset B in **any ratio**. It does not require the current ratio of the pool.
+- `addLiquidity` accepts asset A and asset B in **any ratio**. It does not require the current ratio of the pool. The part which is not in the ratio of the pool pays the swap fee, see [Fee on unbalanced deposits](./unbalanced-deposits).
 - The price is recalculated from the balances after the deposit, so a deposit which is much larger than the liquidity in the pool sets the price.
 
 The tests leave one LP micro-unit in the pool at a wrong price and then deposit in the ratio of the market price. The first deposit is withdrawn before the second one. Values are in units of asset B:

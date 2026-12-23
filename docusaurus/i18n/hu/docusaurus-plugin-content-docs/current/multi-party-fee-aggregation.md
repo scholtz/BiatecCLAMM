@@ -15,6 +15,8 @@ Ez az útmutató konkrétan bizonyítja, hogy:
 3. **A meglévő LP-k nem hígulnak fel**: A meglévő likviditásszolgáltatók megtartják tőkéjük 100%-át és a korábban felhalmozott díjaik 100%-át, amikor új likviditásszolgáltatók csatlakoznak a poolhoz, és a felhalmozott díjaik automatikusan aktív likviditásként kamatoznak tovább a későbbi kereskedések során.
 4. **Kivonási sorrendtől független kifizetések**: Amikor több likviditásszolgáltató lép ki a poolból, az egyes résztvevők kifizetése független attól, hogy ki vonja ki először a tőkéjét (legfeljebb $\le 2$ atomi eszközegységnyi egészosztási lefelé kerekítés erejéig, amely mindig a bent maradó pool javára kerekít).
 
+A `BIATEC-CLAMM-01-06-10` verziótól a pool arányától eltérő betét swap díjat fizet a kiegyensúlyozatlan része után. A díj könyvelése a swap díjhoz hasonlóan, az LP mintelése előtt történik, ezért ebben a dokumentumban egy betét $\Delta L$ értéke a díj levonása utáni likviditás. Lásd: [A kiegyensúlyozatlan betétek díja](./unbalanced-deposits).
+
 ---
 
 ## 1. On-chain könyvelési változók és megmaradási invariáns {#-1-on-chain-accounting-variables--conservation-invariant}

@@ -63,6 +63,27 @@ export interface PoolAccounting {
   D: bigint;
 }
 
+/**
+ * Independent mirror of the fee which addLiquidity charges on the unbalanced part of a deposit, in liquidity units.
+ * `before` and `after` are the pool states around the deposit, the amounts are in base scale and `swapFee` is the fee
+ * of the user (pool fee * fee multiplier; the multiplier of an account without an identity record is 2).
+ */
+export const unbalancedDepositFee = (before: PoolAccounting, after: PoolAccounting, depositA: bigint, depositB: bigint, swapFee: bigint) => {
+  const abs = (n: bigint) => (n < 0n ? -n : n);
+  const delta = after.L - before.L;
+  const swappedA = abs(depositA * after.L - after.balA * delta);
+  const swappedB = abs(after.balB * delta - depositB * after.L);
+  const divisor = swappedB * after.balA + swappedA * after.balB;
+  return divisor === 0n ? 0n : (((swappedA * swappedB) / divisor) * swapFee) / 1_000_000_000n;
+};
+
+/** Split of a fee between biatec (`biatecFee` in base scale) and the holders of `distributed` LP, as in bookFeeLiquidity. */
+export const splitFee = (fee: bigint, biatecFee: bigint, distributed: bigint) => {
+  const users = (fee * (1_000_000_000n - biatecFee)) / 1_000_000_000n;
+  const biatec = fee - users + virtualFeeShare(users, distributed);
+  return { users: fee - biatec, biatec };
+};
+
 const TOTAL_SUPPLY = 18_000_000_000_000_000_000n; // TOTAL_SUPPLY of the LP token in BiatecClammPool.algo.ts
 
 export const readPoolAccounting = async (algod: algosdk.Algodv2, client: BiatecClammPoolClient): Promise<PoolAccounting> => {

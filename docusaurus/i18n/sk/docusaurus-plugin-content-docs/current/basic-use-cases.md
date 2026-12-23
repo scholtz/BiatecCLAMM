@@ -109,6 +109,7 @@ await clammAddLiquiditySender({
 
 - Sender automaticky optuje do LP tokenu, ak je potrebné.
 - Vklady musia rešpektovať cenové rozpätie poolu. Pri pridávaní likvidity do širokého rozpätia, veľkosť oboch vkladov podľa pomerov exponovaných off-chain kalkulátormi pod `contracts/clients/BiatecPoolProviderClient.ts` (`calculateAsset*` queries).
+- Vklady v pomere poolu sú bez poplatku. Z časti vkladu, ktorá nezodpovedá tomuto pomeru, sa platí swapový poplatok, takže používateľ dostane menej LP tokenov. Pozri `docs/unbalanced-deposits.md`.
 - Pre detailné očakávania zaokrúhľovania, prečítajte si `docs/liquidity-rounding.md` a `docs/liquidity-fee-protection.md`.
 
 ## Výber likvidity {#-vyber-likvidity}

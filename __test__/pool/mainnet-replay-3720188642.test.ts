@@ -15,7 +15,7 @@
 import { describe, test, expect } from '@jest/globals';
 import replay from '../test-data/mainnet-pool-3720188642.json';
 import { setupPool, deployer, deployerSigner, fixture, algosdk, algokit, type TransactionSignerAccount } from './shared-setup';
-import { virtualFeeShare } from './audit-2026-09-07-helpers';
+import { splitFee, unbalancedDepositFee, virtualFeeShare } from './audit-2026-09-07-helpers';
 import createToken from '../../src/createToken';
 import clammAddLiquiditySender from '../../src/biatecClamm/sender/clammAddLiquiditySender';
 import clammSwapSender from '../../src/biatecClamm/sender/clammSwapSender';
@@ -173,7 +173,8 @@ describe('Mainnet replay - pool 3720188642 (Gold/GoldDAO)', () => {
     let luOffset = 0n;
     // part of the users' fees which the current contract books to biatec because of VIRTUAL_LP
     let virtualShares = 0n;
-    // flooring remainders of the deposits, which the current contract books to biatec as well
+    // flooring remainders of the deposits and biatec's part of the fees on their unbalanced parts, which the current
+    // contract books to biatec as well
     let remainders = 0n;
     let swapsBeforeRemoval = 0;
     let swapsMatchingMainnet = 0;
@@ -208,8 +209,24 @@ describe('Mainnet replay - pool 3720188642 (Gold/GoldDAO)', () => {
         expect(s.price).toBe(BigInt(op.stateAfter.price!));
         if (op.stateAfter.Lu !== undefined) mainnetLu = BigInt(op.stateAfter.Lu);
         luOffset = s.Lu - mainnetLu;
-        expect(s.Lb - stateBefore.Lb).toBeGreaterThanOrEqual(0n);
-        expect(s.Lb - stateBefore.Lb).toBeLessThan(LP_SCALE);
+        // the current contract charges the swap fee of the depositor on the part of the deposit which is not in the ratio of the pool
+        const identity = replay.source.identities[op.sender! as keyof typeof replay.source.identities];
+        const swapFee = (BigInt(replay.source.lpFee) * BigInt(identity.feeMultiplier)) / BigInt(identity.base);
+        const accounting = (state: PoolState) => ({
+          L: state.L,
+          Lu: state.Lu,
+          Lb: state.Lb,
+          balA: state.ab,
+          balB: state.bb,
+          price: state.price,
+          assetLp,
+          D: (TOTAL_LP_SUPPLY - state.lpInPool) * LP_SCALE,
+        });
+        const depositFee = STRICT ? unbalancedDepositFee(accounting(stateBefore), accounting(s), BigInt(op.assetADeposit!) * 1000n, BigInt(op.assetBDeposit!) * 1000n, swapFee) : 0n;
+        const biatecPart = splitFee(depositFee, BigInt(replay.source.biatecFee), stateBefore.L - stateBefore.Lu - stateBefore.Lb).biatec;
+        console.log(`  fee on the unbalanced part of the deposit: ${depositFee}, biatec ${biatecPart}`);
+        expect(s.Lb - stateBefore.Lb).toBeGreaterThanOrEqual(biatecPart);
+        expect(s.Lb - stateBefore.Lb).toBeLessThan(biatecPart + LP_SCALE);
         remainders += s.Lb - stateBefore.Lb;
         if (STRICT) {
           // the depositor must never receive less than what the mainnet contract paid out

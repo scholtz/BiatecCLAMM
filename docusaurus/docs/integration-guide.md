@@ -118,6 +118,8 @@ function calculateMinimumReceive(expectedOutput: bigint, slippageBps: bigint): b
 
 The contract does not check the pool price against the market; arbitrage traders and DEX aggregators keep the pools balanced. Calculate deposits from an independent market price, not only from the pool price, especially when the pool is almost empty. `addLiquidity` has no price limit. See [Pool price and market price](./pool-price-balancing).
 
+A deposit which is not in the ratio of the pool pays the swap fee on the unbalanced part. Show this fee to the user before the deposit. See [Fee on unbalanced deposits](./unbalanced-deposits).
+
 ## Using CLAMM as Price Oracle {#-using-clamm-as-price-oracle}
 
 ### Safe Price Retrieval Pattern {#-safe-price-retrieval-pattern}

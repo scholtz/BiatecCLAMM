@@ -179,6 +179,10 @@ if (biatecFee === 0n) {
 5. **Likviditás frissítés**: A pool likviditása a díj összegével nő
 6. **Díj elosztás**: A díj a felhasználók és a Biatec között oszlik meg (ha konfigurálva van)
 
+### Kiegyensúlyozatlan betét közben
+
+A betét pool arányától eltérő része valójában swap, ezért ugyanazt az LP díjat fizeti ugyanazzal a felhasználói szorzóval (a `BIATEC-CLAMM-01-06-10` verziótól). A díj a swap díjhoz hasonlóan oszlik meg a felhasználók és a Biatec között, és csökkenti a mintelt LP tokenek számát. A pool arányában végzett betétek, az első betétek és a staking poolok nem fizetnek díjat. Lásd: [A kiegyensúlyozatlan betétek díja](./unbalanced-deposits).
+
 ### Díj könyvelés
 
 A díjakat a pool állapota kiegészítő likviditásként tartja nyilván:

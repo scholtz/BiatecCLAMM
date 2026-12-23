@@ -40,7 +40,7 @@ import {
   clammAddLiquiditySender,
   type TransactionSignerAccount,
 } from './shared-setup';
-import { expectOnlyRemaindersBooked, virtualFeeShare } from './audit-2026-09-07-helpers';
+import { expectOnlyRemaindersBooked, splitFee, unbalancedDepositFee, virtualFeeShare } from './audit-2026-09-07-helpers';
 import clammSwapSender from '../../src/biatecClamm/sender/clammSwapSender';
 import clammRemoveLiquiditySender from '../../src/biatecClamm/sender/clammRemoveLiquiditySender';
 import clammRemoveLiquidityAdminSender from '../../src/biatecClamm/sender/clammRemoveLiquidityAdminSender';
@@ -67,6 +67,16 @@ describe('BiatecClammPool - Multi-Party Fee & Liquidity Aggregation', () => {
     } catch {
       return 0n;
     }
+  };
+
+  type AccountingState = { L: bigint; Lu: bigint; Lb: bigint; D: bigint; ab: bigint; bb: bigint };
+
+  /** Biatec's part of the fee which a deposit pays because it is not in the ratio of the pool; `biatecFee` and `swapFee` in base scale */
+  const biatecShareOfDepositFee = (before: AccountingState, after: AccountingState, depositA: number, depositB: number, biatecFee: bigint, swapFee: bigint) => {
+    const state = (s: AccountingState) => ({ ...s, balA: s.ab, balB: s.bb, assetLp: 0n, price: 0n });
+    const fee = unbalancedDepositFee(state(before), state(after), BigInt(depositA * SCALE), BigInt(depositB * SCALE), swapFee);
+    expect(fee).toBeGreaterThan(0n);
+    return splitFee(fee, biatecFee, before.L - before.Lu - before.Lb).biatec;
   };
 
   const optInAndFundAccount = async (algod: algosdk.Algodv2, account: algosdk.Account, assets: bigint[], amountA: bigint, amountB: bigint) => {
@@ -416,8 +426,8 @@ describe('BiatecClammPool - Multi-Party Fee & Liquidity Aggregation', () => {
       });
 
       const sAfterBob = await readPoolAccounting(algod, poolClient, assetLp);
-      // Biatec protocol fees Lb must not be altered when Bob adds liquidity, except for the rounding remainder
-      expectOnlyRemaindersBooked(sAfterSwap1.Lb, sAfterBob.Lb, 1n);
+      // Bob's deposit changes Lb only by biatec's part of the fee on its unbalanced part (5% * 2) and the rounding remainder
+      expectOnlyRemaindersBooked(sAfterSwap1.Lb + biatecShareOfDepositFee(sAfterSwap1, sAfterBob, 25, 25, 200_000_000n, 100_000_000n), sAfterBob.Lb, 1n);
 
       // Swaps at t3
       await clammSwapSender({
@@ -696,7 +706,8 @@ describe('BiatecClammPool - Multi-Party Fee & Liquidity Aggregation', () => {
     });
     const sEpoch3 = await assertConservationInvariant('after Epoch 3 swap', 4n);
     expect(sEpoch3.Lb).toBeGreaterThan(sEpoch2.Lb);
-    expectOnlyRemaindersBooked(sEpoch1.Lb, sAfterBob.Lb, 1n);
+    // 3% * 2 is charged on the unbalanced part of Bob's deposit
+    expectOnlyRemaindersBooked(sEpoch1.Lb + biatecShareOfDepositFee(sEpoch1, sAfterBob, 60, 60, 100_000_000n, 60_000_000n), sAfterBob.Lb, 1n);
 
     // Step 8: Charlie, Bob, and Alice withdraw all remaining LP tokens
     const charlieLpRem = await getAssetBalance(algod, charlie.addr.toString(), assetLp);

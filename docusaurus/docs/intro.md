@@ -65,6 +65,7 @@ Biatec CLAMM revolutionizes decentralized exchange (DEX) functionality by implem
 - **[GeckoTerminal DEX Adapter](./geckoterminal-integration)**: Public API that publishes Biatec DEX swaps and liquidity changes to GeckoTerminal / CoinGecko
 - **[Staking Pools](./staking-pools)**: Interest-bearing token functionality
 - **[Liquidity Fee Protection](./liquidity-fee-protection)**: Advanced fee management
+- **[Fee on Unbalanced Deposits](./unbalanced-deposits)**: When a deposit pays the swap fee and how it is calculated
 - **[Multi-Party Fee Aggregation & Fairness Proof](./multi-party-fee-aggregation)**: Mathematical proof and test verification that multi-user liquidity aggregation at different times preserves all fees fairly
 - **[Liquidity Rounding](./liquidity-rounding)**: Mathematical precision details
 - **[Pool Price and Market Price](./pool-price-balancing)**: Who balances the pools, and how to deposit into a pool at a wrong price

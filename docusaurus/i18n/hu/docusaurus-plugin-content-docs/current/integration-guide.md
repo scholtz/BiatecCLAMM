@@ -118,6 +118,8 @@ function calculateMinimumReceive(expectedOutput: bigint, slippageBps: bigint): b
 
 A szerződés nem veti össze a pool árát a piaccal; a poolokat arbitrázs kereskedők és DEX aggregátorok tartják egyensúlyban. A betéteket független piaci árból számítsa, ne csak a pool árából, különösen ha a pool majdnem üres. Az `addLiquidity` metódusnak nincs árkorlátja. Lásd: [A pool ára és a piaci ár](./pool-price-balancing).
 
+A pool arányától eltérő betét a kiegyensúlyozatlan rész után swap díjat fizet. Mutassa meg ezt a díjat a felhasználónak a betét előtt. Lásd: [A kiegyensúlyozatlan betétek díja](./unbalanced-deposits).
+
 ## CLAMM használata árfolyam oracle-ként {#-using-clamm-as-price-oracle}
 
 ### Biztonságos ár lekérdezési minta {#-safe-price-retrieval-pattern}

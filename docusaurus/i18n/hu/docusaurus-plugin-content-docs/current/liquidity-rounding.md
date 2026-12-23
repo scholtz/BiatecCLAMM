@@ -16,6 +16,7 @@ Elsődleges fájl: `contracts/BiatecClammPool.algo.ts`
 - **A pool értéke nő**: A kerekítés ellenére az LP tokenek értéke a kereskedési díjakból emelkedik
 - **Kerekítési korlát**: A szerződés `LP-LOSS-ERR` hibával elutasítja a betétet, ha a mintelt LP lefelé kerekítése a betét több mint 0,1%-ába kerülne. A legalább 0,001 LP-t mintelő betétek mindig megfelelnek. A korlát a mintelt LP lefelé kerekítésére vonatkozik; egy szinte üres, nagyon szűk ártartományú poolban maga az egész számos likviditásszámítás is durvább
 - **A likviditás pontossága**: A `BIATEC-CLAMM-01-06-09` verziótól a likviditásszámítás négyzetgyöke megőrzi az egyenlegek teljes pontosságát. A korábbi verziók előbb kerekítették a tagjait, ezért az eszköz körülbelül 0,001 egysége alatti poolok és betétek likviditása érezhetően alacsonyabb lehetett
+- **Kiegyensúlyozatlan betétek**: Az itt megadott értékek csak a kerekítésre vonatkoznak. A pool arányától eltérő betét a kiegyensúlyozatlan rész után swap díjat is fizet (a `BIATEC-CLAMM-01-06-10` verziótól), lásd: [A kiegyensúlyozatlan betétek díja](./unbalanced-deposits)
 
 ### Miért történik ez {#-why-this-happens}
 

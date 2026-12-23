@@ -6,6 +6,9 @@
  *
  * Fees are split as if biatec held 0.0001 LP more (VIRTUAL_LP), so the value of a micro-unit stays stable
  * while almost no LP circulates.
+ *
+ * The tests of the rounding use pools without a swap fee, because addLiquidity charges it on unbalanced deposits
+ * (see unbalanced-deposit-fee.test.ts).
  */
 import { describe, expect, test } from '@jest/globals';
 import { setupPool, deployerSigner, assetAId, assetBId, SCALE, fixture, algokit } from './shared-setup';
@@ -45,7 +48,7 @@ const largestDepositAFor = (s: PoolAccounting, lp: bigint) => {
 
 describe('BiatecClammPool - LP rounding loss', () => {
   test('without fee liquidity: small deposits are accepted up to a rounding loss of exactly 0.1%', async () => {
-    const pool = await pricedPool(1, 1, 1);
+    const pool = await pricedPool(1, 1, 1, 0n);
     await pool.expectRejected(1n, 0n, /LP-ZERO-ERR/); // 0.01 micro-LP
     await pool.expectRejected(199n, 0n); // 1.99 micro-LP
     expect(await pool.add(100n, 0n)).toBe(1n); // exactly 1 micro-LP, nothing is lost
@@ -66,7 +69,7 @@ describe('BiatecClammPool - LP rounding loss', () => {
   });
 
   test('with fee liquidity: the loss is measured after the fee adjustment', async () => {
-    const pool = await pricedPool(1, 1, 1);
+    const pool = await pricedPool(1, 1, 1, 0n);
     await pool.add(100n * 10n ** 8n, 100n * 10n ** 6n, deployerSigner);
     await pool.distributeB(10n * 10n ** 6n);
     expect((await pool.state()).Lu).toBeGreaterThan(0n);
@@ -87,7 +90,7 @@ describe('BiatecClammPool - LP rounding loss', () => {
   });
 
   test('a round trip returns at least 99.9% when one LP micro-unit is worth many units of liquidity', async () => {
-    const pool = await pricedPool(1, 1, 1);
+    const pool = await pricedPool(1, 1, 1, 0n);
     // few LP tokens carry a lot of fee liquidity: one LP micro-unit is worth about 0.009 of asset B
     await pool.add(0n, 1_000n, deployerSigner);
     await pool.distributeB(10n * 10n ** 6n);
@@ -175,7 +178,7 @@ describe('BiatecClammPool - LP rounding loss', () => {
   });
 
   test('the last LP holder can redeem everything when the pool liquidity is rounded below the LP supply', async () => {
-    const pool = await pricedPool(0.9, 1, 1.1);
+    const pool = await pricedPool(0.9, 1, 1.1, 0n);
     await pool.add(75_300_000n, 667_000n);
     await pool.add(103_700_000n, 1_934_000n);
     await pool.remove((await pool.holdings()).lp / 2n);
@@ -189,7 +192,7 @@ describe('BiatecClammPool - LP rounding loss', () => {
   });
 
   test('a large LP holder can leave while the pool liquidity is rounded below the LP supply and another holder stays', async () => {
-    const pool = await pricedPool(0.9999, 1, 1.0001);
+    const pool = await pricedPool(0.9999, 1, 1.0001, 0n);
     await pool.add(8_467_000n, 82_100n);
     await pool.add(9_373_000n, 74_700n);
     await pool.remove((await pool.holdings()).lp / 2n);
@@ -258,7 +261,7 @@ describe('BiatecClammPool - LP rounding loss', () => {
   });
 
   test('the loss is limited in a pool with a price range', async () => {
-    const pool = await pricedPool(0.9, 1, 1.1);
+    const pool = await pricedPool(0.9, 1, 1.1, 0n);
     await pool.add(100n * 10n ** 8n, 100n * 10n ** 6n, deployerSigner);
     const s = await pool.state();
     expect(s.Lu).toBe(0n);

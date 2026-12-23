@@ -16,6 +16,7 @@ Główny plik: `contracts/BiatecClammPool.algo.ts`
 - **Wartość puli wzrasta**: Pomimo tego zaokrąglania Twoje tokeny LP zyskują wartość z opłat handlowych
 - **Limit zaokrąglenia**: Depozyt jest odrzucany z błędem `LP-LOSS-ERR`, gdy zaokrąglenie mintowanych LP w dół kosztowałoby więcej niż 0,1% depozytu. Depozyty mintujące co najmniej 0,001 LP zawsze przechodzą. Limit dotyczy zaokrąglania mintowanych LP; w niemal pustej puli z bardzo wąskim zakresem cen samo całkowitoliczbowe obliczanie płynności jest mniej dokładne
 - **Dokładność płynności**: Od wersji `BIATEC-CLAMM-01-06-09` pierwiastek w obliczaniu płynności zachowuje pełną dokładność sald. Wcześniejsze wersje najpierw zaokrąglały jego składniki, dlatego płynność pul i depozytów poniżej około 0,001 jednostki aktywa mogła być zauważalnie zaniżona
+- **Niezrównoważone depozyty**: Podane wartości dotyczą tylko zaokrągleń. Depozyt, który nie jest w proporcji puli, płaci od niezrównoważonej części także opłatę swapową (od wersji `BIATEC-CLAMM-01-06-10`), zobacz [Opłata od niezrównoważonych depozytów](./unbalanced-deposits)
 
 ### Dlaczego się to dzieje {#-why-this-happens}
 

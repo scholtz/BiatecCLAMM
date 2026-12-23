@@ -15,7 +15,7 @@ Różnica mniejsza niż opłata i koszty sieci może pozostać, ponieważ nikt n
 
 Nie. Pulę z tymi samymi aktywami, zakresem cen, opłatą i klasą weryfikacji można zarejestrować tylko raz, dlatego to pytanie jest istotne. Ktoś może utworzyć pulę, zostawić w niej jedną mikrojednostkę LP (0,000001 LP) i przesunąć jej cenę, ale:
 
-- `addLiquidity` przyjmuje aktywo A i aktywo B w **dowolnej proporcji**. Nie wymaga bieżącej proporcji puli.
+- `addLiquidity` przyjmuje aktywo A i aktywo B w **dowolnej proporcji**. Nie wymaga bieżącej proporcji puli. Od części, która nie odpowiada proporcji puli, pobierana jest opłata swapowa, zobacz [Opłata od niezrównoważonych depozytów](./unbalanced-deposits).
 - Cena jest po depozycie przeliczana z sald, więc depozyt znacznie większy niż płynność w puli ustala cenę.
 
 Testy zostawiają w puli jedną mikrojednostkę LP po złej cenie, a następnie wpłacają w proporcji ceny rynkowej. Pierwszy depozyt jest wypłacany przed drugim. Wartości podano w jednostkach aktywa B:

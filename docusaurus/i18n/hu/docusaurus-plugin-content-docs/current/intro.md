@@ -65,6 +65,7 @@ A Biatec CLAMM a koncentrált likviditás bevezetésével forradalmasítja a dec
 - **[GeckoTerminal DEX Adapter](./geckoterminal-integration)**: Nyilvános API, amely a Biatec DEX swapokat és likviditásváltozásokat publikálja a GeckoTerminal / CoinGecko felé.
 - **[Staking poolok](./staking-pools)**: Kamattermelő token funkciók.
 - **[Díjvédelem](./liquidity-fee-protection)**: Fejlett díjkezelés.
+- **[A kiegyensúlyozatlan betétek díja](./unbalanced-deposits)**: Mikor fizet egy betét swap díjat, és hogyan kell kiszámítani
 - **[Több szereplős díjaggregáció és méltányossági bizonyítás](./multi-party-fee-aggregation)**: Matematikai bizonyítás és tesztellenőrzés arról, hogy az eltérő időpontokban történő több szereplős likviditás-aggregáció minden díjat méltányosan megőriz.
 - **[Likviditás kerekítése](./liquidity-rounding)**: Matematikai pontossági részletek.
 - **[A pool ára és a piaci ár](./pool-price-balancing)**: Ki egyensúlyozza a poolokat, és hogyan helyezhető el betét rossz árú poolban.

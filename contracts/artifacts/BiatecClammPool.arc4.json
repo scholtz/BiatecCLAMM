@@ -121,7 +121,7 @@
     },
     {
       "name": "addLiquidity",
-      "desc": "This method adds Asset A and Asset B to the Automated Market Maker Concentrated Liqudidity Pool and send to the liqudidty provider the liquidity token",
+      "desc": "This method adds Asset A and Asset B to the Automated Market Maker Concentrated Liqudidity Pool and send to the liqudidty provider the liquidity token\n\n\nAny combination of the assets can be deposited. The part of the deposit which is not in the ratio of the pool is in\neffect swapped, so the swap fee of the user is charged on it (see calculateUnbalancedDepositFee). A deposit in the\nratio of the pool, the first deposit, and deposits to staking pools are free of charge.",
       "args": [
         {
           "name": "appBiatecConfigProvider",

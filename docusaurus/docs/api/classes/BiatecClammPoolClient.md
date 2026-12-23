@@ -220,6 +220,10 @@ Makes a call to the BiatecClammPool smart contract using the `addLiquidity(uint6
 
 This method adds Asset A and Asset B to the Automated Market Maker Concentrated Liqudidity Pool and send to the liqudidty provider the liquidity token
 
+Any combination of the assets can be deposited. The part of the deposit which is not in the ratio of the pool is in
+effect swapped, so the swap fee of the user is charged on it (see calculateUnbalancedDepositFee). A deposit in the
+ratio of the pool, the first deposit, and deposits to staking pools are free of charge.
+
 ##### Parameters
 
 ###### params
@@ -290,9 +294,12 @@ Books liquidity which is owned neither by LP token holders nor by the fee accoun
 (Liquidity - distributedLp - LiquidityUsersFromFees - LiquidityBiatecFromFees).
 
 Pools deployed with BIATEC-CLAMM-01-06-04 and earlier could accumulate such liquidity in addLiquidity.
-While LP tokens are in circulation the amount is credited to the LP holders (LiquidityUsersFromFees).
-If no LP token is in circulation it is credited to biatec (LiquidityBiatecFromFees) so that it can be
-withdrawn with removeLiquidityAdmin and returned to the affected liquidity providers.
+While LP tokens are in circulation the amount is credited to the LP holders (LiquidityUsersFromFees), except for
+the share of VIRTUAL_LP. That share, or everything if no LP token is in circulation, is credited to biatec
+(LiquidityBiatecFromFees) so that it can be withdrawn with removeLiquidityAdmin and returned to the affected
+liquidity providers. LP tokens sent to the pool with a plain transfer are booked the same way.
+
+The liquidity is recalculated first. Call this method on every pool upgraded from an older version.
 
 Only addressExecutiveFee is allowed to execute this method.
 
@@ -918,6 +925,10 @@ Makes a call to the BiatecClammPool smart contract using the `addLiquidity(uint6
 
 This method adds Asset A and Asset B to the Automated Market Maker Concentrated Liqudidity Pool and send to the liqudidty provider the liquidity token
 
+Any combination of the assets can be deposited. The part of the deposit which is not in the ratio of the pool is in
+effect swapped, so the swap fee of the user is charged on it (see calculateUnbalancedDepositFee). A deposit in the
+ratio of the pool, the first deposit, and deposits to staking pools are free of charge.
+
 ##### Parameters
 
 ###### params
@@ -988,9 +999,12 @@ Books liquidity which is owned neither by LP token holders nor by the fee accoun
 (Liquidity - distributedLp - LiquidityUsersFromFees - LiquidityBiatecFromFees).
 
 Pools deployed with BIATEC-CLAMM-01-06-04 and earlier could accumulate such liquidity in addLiquidity.
-While LP tokens are in circulation the amount is credited to the LP holders (LiquidityUsersFromFees).
-If no LP token is in circulation it is credited to biatec (LiquidityBiatecFromFees) so that it can be
-withdrawn with removeLiquidityAdmin and returned to the affected liquidity providers.
+While LP tokens are in circulation the amount is credited to the LP holders (LiquidityUsersFromFees), except for
+the share of VIRTUAL_LP. That share, or everything if no LP token is in circulation, is credited to biatec
+(LiquidityBiatecFromFees) so that it can be withdrawn with removeLiquidityAdmin and returned to the affected
+liquidity providers. LP tokens sent to the pool with a plain transfer are booked the same way.
+
+The liquidity is recalculated first. Call this method on every pool upgraded from an older version.
 
 Only addressExecutiveFee is allowed to execute this method.
 
@@ -1616,6 +1630,10 @@ Makes a call to the BiatecClammPool smart contract using the `addLiquidity(uint6
 
 This method adds Asset A and Asset B to the Automated Market Maker Concentrated Liqudidity Pool and send to the liqudidty provider the liquidity token
 
+Any combination of the assets can be deposited. The part of the deposit which is not in the ratio of the pool is in
+effect swapped, so the swap fee of the user is charged on it (see calculateUnbalancedDepositFee). A deposit in the
+ratio of the pool, the first deposit, and deposits to staking pools are free of charge.
+
 ##### Parameters
 
 ###### params
@@ -1686,9 +1704,12 @@ Books liquidity which is owned neither by LP token holders nor by the fee accoun
 (Liquidity - distributedLp - LiquidityUsersFromFees - LiquidityBiatecFromFees).
 
 Pools deployed with BIATEC-CLAMM-01-06-04 and earlier could accumulate such liquidity in addLiquidity.
-While LP tokens are in circulation the amount is credited to the LP holders (LiquidityUsersFromFees).
-If no LP token is in circulation it is credited to biatec (LiquidityBiatecFromFees) so that it can be
-withdrawn with removeLiquidityAdmin and returned to the affected liquidity providers.
+While LP tokens are in circulation the amount is credited to the LP holders (LiquidityUsersFromFees), except for
+the share of VIRTUAL_LP. That share, or everything if no LP token is in circulation, is credited to biatec
+(LiquidityBiatecFromFees) so that it can be withdrawn with removeLiquidityAdmin and returned to the affected
+liquidity providers. LP tokens sent to the pool with a plain transfer are booked the same way.
+
+The liquidity is recalculated first. Call this method on every pool upgraded from an older version.
 
 Only addressExecutiveFee is allowed to execute this method.
 
